@@ -28,27 +28,27 @@ export function familyOf(name,move=MOVES[name]){
 }
 
 export const FAMILY_TIMING={
- contact:{anticipate:150,flight:110,settle:130},
- slash:{anticipate:140,flight:110,settle:120},
- projectile:{anticipate:190,flight:270,settle:120},
- beam:{anticipate:240,flight:230,settle:130},
- area:{anticipate:210,flight:220,settle:140},
- drain:{anticipate:160,flight:410,settle:140},
- recovery:{anticipate:120,flight:280,settle:110},
- barrier:{anticipate:100,flight:280,settle:100},
- stat:{anticipate:100,flight:300,settle:90},
- inflict:{anticipate:140,flight:250,settle:110},
- thunderbolt:{anticipate:260,flight:190,settle:140},
- psychic:{anticipate:290,flight:280,settle:150},
- bodyslam:{anticipate:240,flight:220,settle:160},
- gigadrain:{anticipate:160,flight:440,settle:150},
- fireblast:{anticipate:260,flight:300,settle:150},
- surf:{anticipate:190,flight:410,settle:160},
- shadowball:{anticipate:190,flight:300,settle:130},
- sacredfire:{anticipate:220,flight:330,settle:140},
- aeroblast:{anticipate:210,flight:250,settle:140},
- extremespeed:{anticipate:90,flight:160,settle:120},
- explosion:{anticipate:260,flight:280,settle:190}
+ contact:{anticipate:240,flight:140,settle:240},
+ slash:{anticipate:220,flight:110,settle:220},
+ projectile:{anticipate:300,flight:340,settle:220},
+ beam:{anticipate:380,flight:300,settle:240},
+ area:{anticipate:340,flight:280,settle:260},
+ drain:{anticipate:260,flight:520,settle:260},
+ recovery:{anticipate:200,flight:360,settle:200},
+ barrier:{anticipate:160,flight:360,settle:180},
+ stat:{anticipate:160,flight:380,settle:160},
+ inflict:{anticipate:220,flight:320,settle:200},
+ thunderbolt:{anticipate:420,flight:240,settle:260},
+ psychic:{anticipate:460,flight:360,settle:280},
+ bodyslam:{anticipate:380,flight:280,settle:300},
+ gigadrain:{anticipate:260,flight:560,settle:280},
+ fireblast:{anticipate:420,flight:380,settle:280},
+ surf:{anticipate:300,flight:520,settle:300},
+ shadowball:{anticipate:300,flight:380,settle:240},
+ sacredfire:{anticipate:360,flight:420,settle:260},
+ aeroblast:{anticipate:340,flight:320,settle:260},
+ extremespeed:{anticipate:140,flight:200,settle:220},
+ explosion:{anticipate:420,flight:360,settle:340}
 };
 export const timingOf=family=>FAMILY_TIMING[family]||FAMILY_TIMING.contact;
 export const isMelee=family=>['contact','slash','bodyslam','extremespeed'].includes(family);

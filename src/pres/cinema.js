@@ -5,7 +5,7 @@ const ease=t=>t*t*(3-2*t);
 const glide=t=>1-Math.pow(1-t,3);
 const seg=(p,a,b)=>clamp01((p-a)/(b-a));
 
-export const DURATIONS={opening:[3000,500],short:[900,250],victory:[4200,900],defeat:[3400,800]};
+export const DURATIONS={opening:[3000,500],short:[1100,250],victory:[4200,900],defeat:[3400,800]};
 export function cinemaDuration(name,reduced){const d=DURATIONS[name]||[2400,600];return reduced?d[1]:d[0]}
 
 // Where the survivors stand at dawn: a loose arc, back row first.

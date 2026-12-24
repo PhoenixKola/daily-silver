@@ -53,7 +53,7 @@ function showPopup({x,y,text,kind,note,big}){
  const box=$('popups'),el=document.createElement('div');el.className=`pop ${kind}${big?' big':''}`;
  el.append(text);if(note){const s=document.createElement('small');s.textContent=note;el.append(s)}
  el.style.left=Math.max(56,Math.min(innerWidth-56,x))+'px';el.style.top=Math.max(110,y)+'px';
- const life=(reducedMotion()?900:950)/Math.min(2.5,rate());el.style.animationDuration=life+'ms';
+ const life=(reducedMotion()?1100:1200)/Math.min(2.5,rate());el.style.animationDuration=life+'ms';
  while(box.childElementCount>5)box.firstChild.remove();
  box.append(el);setTimeout(()=>el.remove(),life);
 }
@@ -249,7 +249,7 @@ function showIntro(c){
  const mon=stage.display?.foe?.[c.index],card=BOSS_ENTRANCES[c.name];if(!mon)return;
  const el=$('intro-card'),title=card?card.title.charAt(0)+card.title.slice(1).toLowerCase():`${c.index+1} of 6`;
  el.style.setProperty('--tc',pkmnColor(mon.types[0]));el.innerHTML=`<em>${esc(title)}</em><strong>${esc(c.name)}</strong>${card?`<p>${esc(card.line)}</p>`:''}`;el.hidden=false;
- clearTimeout(introTimer);introTimer=setTimeout(hideIntro,Math.round(1300/rate()));
+ clearTimeout(introTimer);introTimer=setTimeout(hideIntro,Math.round(1900/rate()));
 }
 function hideIntro(){clearTimeout(introTimer);$('intro-card').hidden=true}
 function skipUi(on){$('skip-fab').hidden=!on;$('skip-label').textContent=fast?'Fast':'Skip'}

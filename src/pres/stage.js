@@ -232,7 +232,7 @@ export function createStage(canvas,hooks={}){
  const cues={
   caption(c){hooks.caption?.(c)},
   anticipate(c){
-   const fam=c.family,A=c.ms,time=S.time,F=hooks.timing?.(fam)?.flight||200,R=260,P=POS[c.side];
+   const fam=c.family,A=c.ms,time=S.time,F=hooks.timing?.(fam)?.flight||200,R=340,P=POS[c.side];
    if(isMelee(fam)&&fam!=='bodyslam'){addAnim(c.side,{kind:'lunge',A,F,R,dur:A+F+R});sfx('whoosh',null,{delay:A/1000/S.rate})}
    else if(fam==='bodyslam')addAnim(c.side,{kind:'slam',A,F,R,dur:A+F+R});
    else if(fam==='barrier'||fam==='recovery'||fam==='stat')addAnim(c.side,{kind:'buffpop',dur:A+F});
@@ -259,7 +259,7 @@ export function createStage(canvas,hooks={}){
   },
   contact(c){
    const time=S.time,T=c.targetSide,P=point(T),big=c.finisher?1.7:c.critical?1.35:c.effectiveness>=2?1.18:1,col=typeLight(c.type);
-   addAnim(T,{kind:'recoil',dur:c.finisher?520:340,mag:(c.finisher?38:c.critical?28:c.effectiveness>=2?22:15)*(reduced()?.3:1),flashMs:c.critical?130:75});
+   addAnim(T,{kind:'recoil',dur:c.finisher?640:440,mag:(c.finisher?38:c.critical?28:c.effectiveness>=2?22:15)*(reduced()?.3:1),flashMs:c.critical?130:75});
    spawnImpact(time,c,S.rand,intensity());
    burst(time,P.x,P.y,Math.round(18*big*intensity()),{speed:210*big,life:480,size:3,g:260,drag:1.4,colors:[TYPE_COLORS[c.type]||'#fff4c6','#ffffff'],rand:S.rand});
    addLight({dur:420*big,x:P.x,y:P.y,r:150+40*big,c:col,a:.75+.45*big});
@@ -279,8 +279,8 @@ export function createStage(canvas,hooks={}){
   },
   deflect(c){
    const T=c.targetSide,P=point(T),time=S.time;
-   if(c.outcome==='miss'){addAnim(T,{kind:'dodge',dur:340});popup(T,'Miss','note');sfx('miss')}
-   else if(c.outcome==='immune'){addAnim(T,{kind:'shrug',dur:360});popup(T,'No effect','note');addEffect({kind:'shock',t0:time,dur:420,x:P.x,y:P.y,r:70,color:'#ffbad0'});sfx('immune')}
+   if(c.outcome==='miss'){addAnim(T,{kind:'dodge',dur:440});popup(T,'Miss','note');sfx('miss')}
+   else if(c.outcome==='immune'){addAnim(T,{kind:'shrug',dur:440});popup(T,'No effect','note');addEffect({kind:'shock',t0:time,dur:420,x:P.x,y:P.y,r:70,color:'#ffbad0'});sfx('immune')}
    else{addEffect({kind:'frame',t0:time,dur:520,sheet:'ice-barrier',index:SHAPES['ice-barrier'].lightScreen,x:P.x,y:P.y,s0:.8,s1:1,blend:'source-over'});addLight({dur:420,x:P.x,y:P.y,r:140,c:[.6,.85,1],a:1.2});popup(T,'Blocked','note');sfx('blocked')}
   },
   hp(c){const m=mon(c.side,c.index);if(m)m.hp=c.hp;hooks.hud?.(S.display)},
@@ -322,7 +322,7 @@ export function createStage(canvas,hooks={}){
   tick(c){addAnim(c.side,{kind:'jitter',dur:220,amp:2.4});const P=point(c.side);if(c.cause==='status'||c.cause==='curse')for(let i=0;i<8;i++)spawn(S.time,P.x+(S.rand()-.5)*70,P.y+20,{vy:-50,life:500,size:3,color:c.cause==='curse'?'#b89cf0':'#c991f7'});if(c.cause==='seed')for(let i=0;i<8;i++)spawn(S.time+i*24,P.x,P.y+20,{vx:(S.rand()-.5)*50,vy:-30,life:500,size:3,color:'#bfff8a'})},
   faint(c){
    const P=point(c.side),F=FEET[c.side],time=S.time,m=mon(c.side,c.index);
-   addAnim(c.side,{kind:'faint',dur:560,hold:true});
+   addAnim(c.side,{kind:'faint',dur:700,hold:true});
    burst(time+120,F.x,F.y-10,Math.round(34*intensity()),{speed:120,angle:-Math.PI/2,spread:2.8,life:1000,size:3,g:120,colors:['#dee1f5','#c9ddf0','#ffffff'],rand:S.rand});
    for(let i=0;i<26*intensity();i++)spawn(time+140+i*13,P.x+(S.rand()-.5)*110,F.y-20-S.rand()*130,{vx:(S.rand()-.5)*30,vy:-50-S.rand()*70,life:900,size:i%3?3:4,color:i%2?'#cfe4ff':'#ffffff'});
    addShock(time,F.x,F.y-2,150,'#c9ddf0');addLight({dur:620,x:P.x,y:P.y,r:180,c:[.8,.88,1],a:1.4});

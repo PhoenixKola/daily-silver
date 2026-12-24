@@ -59,16 +59,16 @@ export function planBeat(beat,{names=()=>'',reduced=false,first=false}={}){
    if(beat.outcome==='miss')add(t,'deflect',{side:beat.side,targetSide:beat.targetSide,outcome:'miss',family,type:beat.moveType});
   }
   // consequences
-  let c=t+Math.round(70*scale);
-  for(const s of beat.statuses){add(c,'status',{side:s.side,index:s.index,status:s.status});add(c,'caption',{side:s.side,text:`${name(s.side,s.index)} ${STATUS_TEXT[s.status]||'was affected'}!`,tone:'status'});c+=Math.round(190*scale)}
-  for(const b of beat.buffs){const rising=Object.values(b.boosts||{}).reduce((x,y)=>x+y,0)>=0;const stat=Object.keys(b.boosts||{}).map(k=>STAT_NAMES[k]||k).join(' & ');add(c,'buff',{side:b.side,index:b.index,boosts:b.boosts,rising});add(c,'caption',{side:b.side,text:`${name(b.side,b.index)}'s ${stat||'stats'} ${rising?'rose':'fell'}!`,tone:'status'});c+=Math.round(190*scale)}
-  for(const f of beat.fields){add(c,'field',{side:f.side,what:f.what});add(c,'caption',{side:f.side,text:`${f.what==='protect'||f.what==='substitute'||f.what==='reflect'||f.what==='lightScreen'||f.what==='spikes'?actor:name(f.side)} ${FIELD_TEXT[f.what]||'changed the field'}.`,tone:'status'});c+=Math.round(190*scale)}
+  let c=t+Math.round(120*scale);
+  for(const s of beat.statuses){add(c,'status',{side:s.side,index:s.index,status:s.status});add(c,'caption',{side:s.side,text:`${name(s.side,s.index)} ${STATUS_TEXT[s.status]||'was affected'}!`,tone:'status'});c+=Math.round(340*scale)}
+  for(const b of beat.buffs){const rising=Object.values(b.boosts||{}).reduce((x,y)=>x+y,0)>=0;const stat=Object.keys(b.boosts||{}).map(k=>STAT_NAMES[k]||k).join(' & ');add(c,'buff',{side:b.side,index:b.index,boosts:b.boosts,rising});add(c,'caption',{side:b.side,text:`${name(b.side,b.index)}'s ${stat||'stats'} ${rising?'rose':'fell'}!`,tone:'status'});c+=Math.round(340*scale)}
+  for(const f of beat.fields){add(c,'field',{side:f.side,what:f.what});add(c,'caption',{side:f.side,text:`${f.what==='protect'||f.what==='substitute'||f.what==='reflect'||f.what==='lightScreen'||f.what==='spikes'?actor:name(f.side)} ${FIELD_TEXT[f.what]||'changed the field'}.`,tone:'status'});c+=Math.round(340*scale)}
   for(const h of beat.shares||[]){add(c,h.amount<0?'selfHit':'selfHeal',{side:h.side,index:h.index,amount:Math.abs(h.amount),cause:'share'});add(c,'hp',{side:h.side,index:h.index,hp:h.hp,mode:h.amount<0?'damage':'heal'})}
-  if(beat.shares?.length){add(c,'caption',{side:beat.side,text:'The battlers shared their pain!',tone:'status'});c+=Math.round(200*scale)}
-  for(const h of beat.selfHeal){add(c,'selfHeal',{side:h.side,index:h.index,amount:h.amount,cause:h.cause,from:beat.targetSide,family});add(c,'hp',{side:h.side,index:h.index,hp:h.hp,mode:'heal'});add(c,'caption',{side:h.side,text:h.cause==='drain'?`${name(h.side,h.index)} drained ${h.amount} HP.`:`${name(h.side,h.index)} recovered ${h.amount} HP.`,tone:'heal'});c+=Math.round(200*scale)}
-  for(const d of beat.selfDamage){add(c,'selfHit',{side:d.side,index:d.index,amount:d.amount,cause:d.cause});add(c,'hp',{side:d.side,index:d.index,hp:d.hp,mode:'damage'});add(c,'caption',{side:d.side,text:d.cause==='recoil'?`${name(d.side,d.index)} took recoil damage.`:d.cause==='explode'?`${name(d.side,d.index)} exploded!`:d.cause==='crash'?`${name(d.side,d.index)} crashed.`:d.cause==='confusion'?`${name(d.side,d.index)} hurt itself in confusion.`:`${name(d.side,d.index)} paid HP for it.`,tone:'recoil'});c+=Math.round(200*scale)}
+  if(beat.shares?.length){add(c,'caption',{side:beat.side,text:'The battlers shared their pain!',tone:'status'});c+=Math.round(360*scale)}
+  for(const h of beat.selfHeal){add(c,'selfHeal',{side:h.side,index:h.index,amount:h.amount,cause:h.cause,from:beat.targetSide,family});add(c,'hp',{side:h.side,index:h.index,hp:h.hp,mode:'heal'});add(c,'caption',{side:h.side,text:h.cause==='drain'?`${name(h.side,h.index)} drained ${h.amount} HP.`:`${name(h.side,h.index)} recovered ${h.amount} HP.`,tone:'heal'});c+=Math.round(360*scale)}
+  for(const d of beat.selfDamage){add(c,'selfHit',{side:d.side,index:d.index,amount:d.amount,cause:d.cause});add(c,'hp',{side:d.side,index:d.index,hp:d.hp,mode:'damage'});add(c,'caption',{side:d.side,text:d.cause==='recoil'?`${name(d.side,d.index)} took recoil damage.`:d.cause==='explode'?`${name(d.side,d.index)} exploded!`:d.cause==='crash'?`${name(d.side,d.index)} crashed.`:d.cause==='confusion'?`${name(d.side,d.index)} hurt itself in confusion.`:`${name(d.side,d.index)} paid HP for it.`,tone:'recoil'});c+=Math.round(360*scale)}
   t=Math.max(t,c);
-  for(const f of beat.faints||[]){t+=Math.round(60*scale);add(t,'faint',{side:f.side,index:f.index,name:f.name,finisher:beat.finisher});add(t,'caption',{side:f.side,text:`${up(f.name)} fainted!`,tone:'faint'});t+=reduced?180:430;}
+  for(const f of beat.faints||[]){t+=Math.round(160*scale);add(t,'faint',{side:f.side,index:f.index,name:f.name,finisher:beat.finisher});add(t,'caption',{side:f.side,text:`${up(f.name)} fainted!`,tone:'faint'});t+=reduced?220:720;}
   add(t,'settle',{side:beat.side,targetSide:beat.targetSide});
   t+=S;
   return {cues,duration:t,family};
@@ -76,59 +76,59 @@ export function planBeat(beat,{names=()=>'',reduced=false,first=false}={}){
 
  if(beat.type==='switch'){
   const incoming=up(beat.name);
-  const R=Math.round(200*scale),I=Math.round(460*scale);
+  const R=Math.round(320*scale),I=Math.round(720*scale);
   if(beat.from!==undefined&&beat.from!==null&&beat.from!==beat.index)add(0,'switchOut',{side:beat.side,index:beat.from,ms:R});
   t=beat.from!==undefined&&beat.from!==null?R:0;
   add(t,'caption',{side:beat.side,text:beat.side==='p'?`Go, ${incoming}!`:`Red sent out ${incoming}!`,tone:'switch'});
-  if(beat.side==='e'&&first&&!reduced){add(t,'intro',{side:beat.side,index:beat.index,name:beat.name});t+=460}
+  if(beat.side==='e'&&first&&!reduced){add(t,'intro',{side:beat.side,index:beat.index,name:beat.name});t+=900}
   add(t,'switchIn',{side:beat.side,index:beat.index,name:beat.name,first,ms:I,forced:beat.voluntary===false});
   t+=I;
-  for(const d of beat.entryDamage||[]){add(t,'hazard',{side:d.side,index:d.index,amount:d.amount,cause:d.cause});add(t,'hp',{side:d.side,index:d.index,hp:d.hp,mode:'damage'});add(t,'caption',{side:d.side,text:`${name(d.side,d.index)} was hurt by the Spikes.`,tone:'recoil'});t+=Math.round(320*scale)}
-  for(const f of beat.faints||[]){add(t,'faint',{side:f.side,index:f.index,name:f.name});add(t,'caption',{side:f.side,text:`${up(f.name)} fainted!`,tone:'faint'});t+=Math.round(430*scale)}
-  add(t,'settle',{side:beat.side});t+=Math.round(40*scale);
+  for(const d of beat.entryDamage||[]){add(t,'hazard',{side:d.side,index:d.index,amount:d.amount,cause:d.cause});add(t,'hp',{side:d.side,index:d.index,hp:d.hp,mode:'damage'});add(t,'caption',{side:d.side,text:`${name(d.side,d.index)} was hurt by the Spikes.`,tone:'recoil'});t+=Math.round(480*scale)}
+  for(const f of beat.faints||[]){add(t,'faint',{side:f.side,index:f.index,name:f.name});add(t,'caption',{side:f.side,text:`${up(f.name)} fainted!`,tone:'faint'});t+=Math.round(720*scale)}
+  add(t,'settle',{side:beat.side});t+=Math.round(260*scale);
   return {cues,duration:t,family:'switch'};
  }
 
  if(beat.type==='denied'){
   add(0,'denied',{side:beat.side,index:beat.index,why:beat.why});
   add(0,'caption',{side:beat.side,text:`${name(beat.side,beat.index)} ${DENIED_TEXT[beat.why]||'cannot act'}.`,tone:'deflect'});
-  t=Math.round(400*scale);add(t,'settle',{side:beat.side});
-  return {cues,duration:t+Math.round(40*scale),family:'denied'};
+  t=Math.round(640*scale);add(t,'settle',{side:beat.side});
+  return {cues,duration:t+Math.round(70*scale),family:'denied'};
  }
 
  // residual: poison/burn/curse/seed/leftovers/status apply/cure/field
  const who=name(beat.side,beat.index);
  if(beat.damage){
   add(0,'tick',{side:beat.side,index:beat.index,cause:beat.cause});
-  t=Math.round(110*scale);
+  t=Math.round(160*scale);
   add(t,'selfHit',{side:beat.side,index:beat.index,amount:beat.damage.amount,cause:beat.cause});
   add(t,'hp',{side:beat.damage.side,index:beat.damage.index,hp:beat.damage.hp,mode:'damage'});
   add(t,'caption',{side:beat.side,text:`${who} ${RESIDUAL_TEXT[beat.cause]||'took damage'} (-${beat.damage.amount} HP).`,tone:'recoil'});
-  t+=Math.round(190*scale);
+  t+=Math.round(320*scale);
  }else if(beat.heal){
   add(0,'tick',{side:beat.side,index:beat.index,cause:beat.cause});
-  t=Math.round(90*scale);
+  t=Math.round(140*scale);
   add(t,'selfHeal',{side:beat.side,index:beat.index,amount:beat.heal.amount,cause:beat.cause});
   add(t,'hp',{side:beat.heal.side,index:beat.heal.index,hp:beat.heal.hp,mode:'heal'});
   add(t,'caption',{side:beat.side,text:`${who} ${beat.cause==='seed'?'absorbed the seeds':beat.cause==='leftovers'?'restored a little HP':'recovered HP'} (+${beat.heal.amount}).`,tone:'heal'});
-  t+=Math.round(180*scale);
+  t+=Math.round(300*scale);
  }else if(beat.cure){
   add(0,'cure',{side:beat.side,index:beat.index,status:beat.cure.status});
   add(0,'caption',{side:beat.side,text:`${who} ${beat.cure.status==='slp'?'woke up':beat.cure.status==='frz'?'thawed out':'was cured'}!`,tone:'heal'});
-  t=Math.round(300*scale);
+  t=Math.round(520*scale);
  }else if(beat.status){
   add(0,'status',{side:beat.side,index:beat.index,status:beat.status.status});
   add(0,'caption',{side:beat.side,text:`${who} ${STATUS_TEXT[beat.status.status]||'was affected'}!`,tone:'status'});
-  t=Math.round(300*scale);
+  t=Math.round(520*scale);
  }else if(beat.buff){
   add(0,'buff',{side:beat.side,index:beat.index,boosts:beat.buff.boosts,rising:Object.values(beat.buff.boosts||{}).reduce((x,y)=>x+y,0)>=0});
-  t=Math.round(260*scale);
+  t=Math.round(440*scale);
  }else if(beat.field){
-  add(0,'field',{side:beat.field.side,what:beat.field.what});t=Math.round(260*scale);
+  add(0,'field',{side:beat.field.side,what:beat.field.what});t=Math.round(440*scale);
  }
- for(const f of beat.faints||[]){add(t,'faint',{side:f.side,index:f.index,name:f.name});add(t,'caption',{side:f.side,text:`${up(f.name)} fainted!`,tone:'faint'});t+=Math.round(430*scale)}
+ for(const f of beat.faints||[]){add(t,'faint',{side:f.side,index:f.index,name:f.name});add(t,'caption',{side:f.side,text:`${up(f.name)} fainted!`,tone:'faint'});t+=Math.round(720*scale)}
  add(t,'settle',{side:beat.side});
- return {cues,duration:t+Math.round(40*scale),family:'residual'};
+ return {cues,duration:t+Math.round(70*scale),family:'residual'};
 }
 
 export function planSequence(beats,opts={}){
@@ -139,7 +139,7 @@ export function planSequence(beats,opts={}){
   const plan=planBeat(beat,{...opts,first});
   for(const cue of plan.cues)out.push({...cue,t:cue.t+offset});
   lines.push(...describeBeat(beat,opts));
-  offset+=plan.duration+(opts.reduced?0:40);
+  offset+=plan.duration+(opts.reduced?0:110);
   opts.advance?.(beat);
  }
  return {cues:out,duration:offset,summary:lines.slice(-3).join(' ')};
