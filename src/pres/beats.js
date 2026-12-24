@@ -7,7 +7,7 @@ const blankExchange=cue=>({
  type:'exchange',side:cue.side,index:cue.index,move:cue.move,moveType:cue.type,power:cue.power||0,
  offensive:!!cue.offensive,outcome:cue.outcome||'utility',targetSide:cue.targetSide||(cue.side==='p'?'e':'p'),
  critical:!!cue.critical,effectiveness:cue.effectiveness??1,screened:cue.screened||'',finisher:!!cue.finisher,
- hits:[],selfDamage:[],selfHeal:[],statuses:[],buffs:[],fields:[],cures:[],faints:[],extra:[]
+ hits:[],selfDamage:[],selfHeal:[],statuses:[],buffs:[],fields:[],cures:[],faints:[],shares:[]
 });
 
 export function buildBeats(events=[]){
@@ -34,6 +34,7 @@ export function buildBeats(events=[]){
     else{flush();beats.push({type:'residual',side:ev.side,index:ev.index,cause:ev.cause||'heal',heal:ev,faints:[]})}
     break}
    case 'status':if(open)open.statuses.push(ev);else beats.push({type:'residual',side:ev.side,index:ev.index,cause:'status-apply',status:ev,faints:[]});break;
+   case 'share':if(open)open.shares.push(ev);break;
    case 'buff':if(open)open.buffs.push(ev);else beats.push({type:'residual',side:ev.side,index:ev.index,cause:'buff',buff:ev,faints:[]});break;
    case 'field':if(open)open.fields.push(ev);else beats.push({type:'residual',side:ev.side,cause:'field',field:ev,faints:[]});break;
    case 'cure':flush();beats.push({type:'residual',side:ev.side,index:ev.index,cause:'cure',cure:ev,faints:[]});break;

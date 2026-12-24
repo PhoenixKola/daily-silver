@@ -109,7 +109,7 @@ function execute(b,side,action,otherAlready=false){
 function executeInner(b,side,action,otherAlready=false){
  const a=active(b,side),t=active(b,side==='p'?'e':'p');
  if(action.kind==='switch'){const team=side==='p'?b.player:b.foe;const i=action.index;if(!Number.isInteger(i)||i<0||i>=team.length||team[i].hp<=0)return; const prevIndex=side==='p'?b.pActive:b.eActive;if(a){a.seeded=false;a.trapped=false;a.cursed=false;a.boost=freshBoost();a.substitute=0;a.charge='';}if(side==='p')b.pActive=i;else b.eActive=i;visual(b,'switch',{side,index:i,from:prevIndex,name:team[i].name,voluntary:true});causeCtx='entry';log(b,`${side==='p'?'You':'RED'} sent out ${team[i].name}!`,'switch');const incoming=team[i],ss=side;if(b.spikes[ss]>0&&!incoming.types.includes('Flying'))takeDamage(b,incoming,incoming.maxHp/8,'was hurt by spikes');incoming.boost=freshBoost();causeCtx='';return}
- if(!a||a.hp<=0)return;
+ if(!a||a.hp<=0||!t||t.hp<=0)return;
  const slot=a.moves[action.index];if(!slot)return;let move=MOVES[slot.name];let releasedCharge=false;if(a.charge){move=MOVES[a.charge];a.charge='';releasedCharge=true;}else if(slot.pp<=0){move={name:'Struggle',type:'Normal',power:50,accuracy:100,pp:1,recoil:.25}}else slot.pp--;
  if(move.special!=='sleepTalk'&&!canAct(b,a))return;
  if(move.special==='sleepTalk'){if(a.status!=='slp'){log(b,`${a.name} isn't sleeping.`);return}const other=a.moves.map((v,i)=>({...v,i})).filter(v=>v.name!=='Sleep Talk'&&v.name!=='Rest'&&MOVES[v.name].power>0);if(!other.length){log(b,'But nothing happened!');return}const called=pick(b,other);move=MOVES[called.name];log(b,`${a.name} called ${called.name} in its sleep!`,'move')}
@@ -120,7 +120,7 @@ function executeInner(b,side,action,otherAlready=false){
  if(move.special==='seed'){if(t.types.includes('Grass')){log(b,'Grass types resist the seeds!');return}if(!t.seeded){t.seeded=true;visual(b,'field',{side:side==='p'?'e':'p',what:'seed'});log(b,`${t.name} was seeded!`,'status')}else log(b,'The target is already seeded.');return}
  if(move.special==='trap'){t.trapped=true;visual(b,'field',{side:side==='p'?'e':'p',what:'trap'});log(b,`${t.name} can no longer escape!`);return}
  if(move.special==='substitute'){if(a.substitute>0||a.hp<=a.maxHp/4){log(b,'But it failed!');return}const price=Math.max(1,Math.floor(a.maxHp/4));takeDamage(b,a,price,'created a substitute');a.substitute=price;visual(b,'field',{side,what:'substitute'});return}
- if(move.special==='painSplit'){const average=Math.floor((a.hp+t.hp)/2);a.hp=Math.min(a.maxHp,average);t.hp=Math.min(t.maxHp,average);visual(b,'status',{side});log(b,'The battlers shared their pain!');return}
+ if(move.special==='painSplit'){const average=Math.floor((a.hp+t.hp)/2);for(const m of [a,t]){const old=m.hp;m.hp=Math.min(m.maxHp,average);visual(b,'share',{side:sideOf(b,m),index:indexOf(b,m),hp:m.hp,amount:m.hp-old})}log(b,'The battlers shared their pain!');return}
  if(move.special==='curse'&&a.types.includes('Ghost')){takeDamage(b,a,Math.floor(a.maxHp/2),'sacrificed health');t.cursed=true;visual(b,'field',{side:side==='p'?'e':'p',what:'curse'});log(b,`${t.name} was cursed!`,'status');return}
  if(move.special==='curse'){boostStats(b,a,{atk:1,def:1,spe:-1});return}
  if(move.charge&&!releasedCharge){a.charge=move.name;moveCue.outcome='charge';log(b,`${a.name} began charging!`);return}
