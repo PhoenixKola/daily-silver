@@ -3,14 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a1226">
+<meta name="theme-color" content="#060b1c">
 <meta name="description" content="Daily Silver: six allies, one moonlit summit, one daily battle.">
 <link rel="icon" href="./assets/art/daily-silver-mark-96.png" type="image/png">
+<link rel="apple-touch-icon" href="./assets/art/daily-silver-mark-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="preload" href="./assets/fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/art/summit/terrain-night.webp" as="image" fetchpriority="high">
 <title>Daily Silver</title>
+<style>html{background:#060b1c}#boot{position:fixed;inset:0;z-index:90;display:grid;place-content:center;justify-items:center;gap:22px;background:radial-gradient(60% 50% at 50% 55%,#13244f,#060b1c);transition:opacity .5s,visibility .5s}#boot img{width:112px;height:112px;image-rendering:pixelated}#boot i{display:block;width:168px;height:3px;border-radius:2px;background:#ffffff1f;overflow:hidden}#boot b{display:block;height:100%;width:100%;transform:scaleX(var(--p,.06));transform-origin:left;background:#ffe2a0;transition:transform .3s}#boot.done{opacity:0;visibility:hidden}</style>
 <link rel="stylesheet" href="./src/ui.css">
 </head>
 <body>
+<div id="boot" role="status" aria-label="Loading the summit"><img src="./assets/art/daily-silver-mark-192.png" alt="" width="112" height="112"><i><b></b></i></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3M7.5 15h9"/></symbol>
@@ -29,94 +34,107 @@
  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/></symbol>
  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
- <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18 5v14M16 12L6 5v14z"/></symbol>
- <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 5v14M8 12l10-7v14z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14M8 12l10-7v14z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14M16 12L6 5v14z"/></symbol>
  <symbol id="i-fist" viewBox="0 0 24 24"><path d="M12 3l2 5 5-2-2 5 5 2-5 2 2 5-5-2-2 5-2-5-5 2 2-5-5-2 5-2-2-5 5 2z"/></symbol>
  <symbol id="i-swirl" viewBox="0 0 24 24"><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0-2 0M12 8a4 4 0 1 1-4 4M12 4a8 8 0 1 1-8 8"/></symbol>
  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
  <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8"/></symbol>
+ <symbol id="t-Normal" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 5a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></symbol>
+ <symbol id="t-Fire" viewBox="0 0 24 24"><path d="M13 2c1 4-5 6-6 11a6.5 6.5 0 0 0 13 1.500c0-3-1.500-5-2.500-6.500-.3 1.700-1.100 2.600-2.200 3.100C15.800 7.500 15 4.500 13 2zM12 14c1.600 1.300 2.300 2.400 2.200 3.700a2.400 2.400 0 0 1-4.800 0c0-1.400 1.400-2 2.600-3.700z" fill-rule="evenodd"/></symbol>
+ <symbol id="t-Water" viewBox="0 0 24 24"><path d="M12 2.500C8.500 7.500 5.500 10.800 5.500 14.700a6.500 6.500 0 0 0 13 0C18.500 10.800 15.500 7.500 12 2.500z"/></symbol>
+ <symbol id="t-Electric" viewBox="0 0 24 24"><path d="M13.500 2 4.500 13.500h6L9.500 22l10-12.500h-6.500z"/></symbol>
+ <symbol id="t-Grass" viewBox="0 0 24 24"><path d="M20.500 3.500C10 3 4 7.500 4.300 14.500c0 1.300.4 2.500 1 3.500L3 20.500 4.500 22l2.400-2.400c7.800 2.300 14.100-3.600 13.600-16.100zM8 16c1.500-3.500 4-5.800 7.500-7.500C13 11.300 10.700 13.500 9.500 17z" fill-rule="evenodd"/></symbol>
+ <symbol id="t-Ice" viewBox="0 0 24 24"><path d="M10.800 2h2.400v4l2.300-1.400 1.200 2-3.500 2.100v1.200l1-.6 0-4 2.400 0v2.600l3-1.700 1.200 2.100-3 1.700 2.300 1.300-1.200 2-3.500-2-1 .6 1 .6 3.500-2 1.200 2-2.300 1.300 3 1.700-1.200 2.100-3-1.700V20h-2.400v-4l-1-.6v1.200l3.500 2.100-1.200 2L13.200 19.300V22h-2.400v-2.700l-2.300 1.400-1.200-2 3.500-2.100v-1.200l-1 .6v4H7.400v-2.700l-3 1.700-1.200-2.100 3-1.700-2.300-1.300 1.200-2 3.500 2 1-.6-1-.6-3.500 2-1.200-2 2.300-1.300-3-1.700 1.200-2.100 3 1.700V4.600h2.400v4l1 .6V8.700L7.300 6.600l1.200-2L10.800 6z"/></symbol>
+ <symbol id="t-Fighting" viewBox="0 0 24 24"><path d="M5 9V6.500a1.700 1.700 0 0 1 3.400 0v-1a1.700 1.700 0 0 1 3.400 0v0a1.700 1.700 0 0 1 3.400 0v1a1.700 1.700 0 0 1 3.500 0V15c0 3.900-2.800 6.500-6.700 6.500S5 19 5 15.500V13h6.500a1.500 1.500 0 0 0 0-3H5z"/></symbol>
+ <symbol id="t-Poison" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3c5 0 8.500 3.200 8.500 7.500 0 2.800-1.500 5-3.500 6.200V20H7v-3.300c-2-1.200-3.500-3.400-3.500-6.200C3.500 6.200 7 3 12 3zM8.500 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></symbol>
+ <symbol id="t-Ground" viewBox="0 0 24 24"><path d="M9 5h6l2 4H7zM5.800 10.500h12.400l1.800 4H4zM3.200 16h17.600L22.500 20h-21z"/></symbol>
+ <symbol id="t-Flying" viewBox="0 0 24 24"><path d="M21.500 4C14 4 5.500 6 2.500 13.500 5 12.300 6.500 12 8 12.200c-1.300 1-2 2.200-2.300 3.600 2-1 3.500-1.200 4.800-1-1 1-1.500 2.200-1.500 3.700C15.500 18.500 21 13.500 21.500 4z"/></symbol>
+ <symbol id="t-Psychic" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 5c5 0 8.700 3.600 10.500 7-1.800 3.400-5.500 7-10.500 7S3.300 15.400 1.500 12C3.300 8.600 7 5 12 5zm0 2.800a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400zm0 2.400a1.800 1.800 0 1 1 0 3.600 1.800 1.800 0 0 1 0-3.600z"/></symbol>
+ <symbol id="t-Bug" viewBox="0 0 24 24"><path d="M8.700 5.800 6.500 3.500 8 2l2.700 2.700a5 5 0 0 1 2.600 0L16 2l1.500 1.500-2.200 2.300c.8.600 1.400 1.300 1.700 2.200H7c.3-.9.900-1.600 1.700-2.200zM11 9.500V22c-3.300-.4-5.500-3-5.800-6H2.500v-2h2.600c0-1 .1-1.800.300-2.500L3 10l1-1.700 2.300 1.200zM13 9.500h4.700L20 8.300 21 10l-2.400 1.500c.2.700.3 1.500.3 2.500h2.600v2h-2.700c-.3 3-2.500 5.600-5.800 6z"/></symbol>
+ <symbol id="t-Rock" viewBox="0 0 24 24"><path d="M8.500 3.500 11.300 10 4 12.500l1-6zM10.300 3l6.200.8 4.500 6.700-8 .1zM21 12.300l-2.500 7-6.300-6.800zM10.800 12.500 17 19.800l-8 1.200zM9.300 12.800 7.500 20 3 14.800z"/></symbol>
+ <symbol id="t-Ghost" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.500a7.500 7.500 0 0 0-7.500 7.500v11.500l3-2.200 2.300 2.200L12 19.300l2.200 2.200 2.300-2.200 3 2.200V10A7.500 7.500 0 0 0 12 2.500zM9.300 8.500a1.700 1.700 0 1 1 0 3.400 1.700 1.700 0 0 1 0-3.400zm5.400 0a1.700 1.700 0 1 1 0 3.400 1.700 1.700 0 0 1 0-3.400z"/></symbol>
+ <symbol id="t-Dragon" viewBox="0 0 24 24"><path d="M3 4c4 0 6 1.500 7.200 4L12 5l1.800 3C15 5.500 17 4 21 4c-1 2.500-1.500 4.200-1.500 6.500 0 5-3 8.500-7.500 11.500-4.500-3-7.500-6.500-7.500-11.500C4.500 8.200 4 6.500 3 4zm5 7.500c.3 2 1.300 3 3 3.300-.2-1.700-1.200-2.800-3-3.300zm8 0c-1.800.5-2.800 1.600-3 3.300 1.700-.3 2.700-1.300 3-3.300z" fill-rule="evenodd"/></symbol>
+ <symbol id="t-Dark" viewBox="0 0 24 24"><path d="M14.500 2.800A9.500 9.500 0 1 0 21.200 14 7.600 7.600 0 0 1 14.500 2.800z"/></symbol>
+ <symbol id="t-Steel" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7 3.500h10l5 8.500-5 8.500H7L2 12zm5 4.300a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400z"/></symbol>
 </svg>
 <a class="skip-link" href="#main">Skip to the game</a>
 <div id="app" data-view="home">
+ <canvas id="stage-canvas" role="img" aria-label="Moonlit mountain summit battlefield"></canvas>
+ <div class="scrim" id="scrim" aria-hidden="true"></div>
+ <div class="popups" id="popups" aria-hidden="true"></div>
  <header class="bar">
-  <button id="brand" class="brand" type="button" aria-label="Daily Silver, back to start"><img src="./assets/art/daily-silver-mark-96.png" alt="" width="42" height="42"><span>DAILY <b>SILVER</b></span></button>
+  <button id="brand" class="brand" type="button" aria-label="Daily Silver, back to start"><img src="./assets/art/daily-silver-mark-96.png" alt="" width="40" height="40"><span>Daily <b>Silver</b></span></button>
   <p class="bar-title" id="bar-title" aria-live="off"></p>
   <nav class="bar-actions" aria-label="Game menu">
-   <button id="journal-button" class="icon-btn" type="button" hidden aria-label="Battle journal and replay"><svg><use href="#i-list"/></svg></button>
-   <button id="archive-button" class="icon-btn" type="button" aria-label="Archive and records"><svg><use href="#i-book"/></svg></button>
-   <button id="help-button" class="icon-btn" type="button" aria-label="How to play"><svg><use href="#i-help"/></svg></button>
-   <button id="sound-button" class="icon-btn" type="button" aria-pressed="false" aria-label="Sound off"><svg><use href="#i-mute"/></svg></button>
-   <button id="settings-button" class="icon-btn" type="button" aria-label="Settings"><svg><use href="#i-sliders"/></svg></button>
+   <button id="journal-button" class="icon-btn" type="button" hidden aria-label="Battle journal and replay" data-tip="Journal"><svg><use href="#i-list"/></svg></button>
+   <button id="archive-button" class="icon-btn" type="button" aria-label="Archive and records" data-tip="Archive"><svg><use href="#i-book"/></svg></button>
+   <button id="help-button" class="icon-btn" type="button" aria-label="How to play" data-tip="How to play"><svg><use href="#i-help"/></svg></button>
+   <button id="sound-button" class="icon-btn" type="button" aria-pressed="false" aria-label="Sound off" data-tip="Sound"><svg><use href="#i-mute"/></svg></button>
+   <button id="settings-button" class="icon-btn" type="button" aria-label="Settings" data-tip="Settings"><svg><use href="#i-sliders"/></svg></button>
   </nav>
  </header>
  <main id="main">
-  <div class="stage-frame" id="stage-frame">
-   <canvas id="stage-canvas" width="768" height="398" role="img" aria-label="Moonlit mountain summit battlefield"></canvas>
-   <div class="home-overlay" id="home-overlay">
-    <p class="kicker" id="home-kicker">Daily 0000</p>
-    <h1>The summit<br>is waiting.</h1>
+  <section class="home" id="panel-home" aria-label="Start">
+   <div class="home-copy" id="home-copy">
+    <p class="home-day" id="home-kicker">Daily 0000</p>
+    <h1 id="home-title">The summit is waiting</h1>
+    <p class="home-note" id="daily-note"></p>
+    <div class="cta">
+     <button id="daily-button" class="btn btn-primary btn-hero" type="button"><span id="daily-label">Begin today's battle</span><svg><use href="#i-play"/></svg></button>
+     <button id="practice-button" class="btn btn-glass" type="button"><svg><use href="#i-flask"/></svg><span>Practice lab</span></button>
+    </div>
    </div>
-   <div class="hud" id="hud" hidden>
-    <div class="plate plate-foe" id="plate-foe"></div>
-    <div class="plate plate-ally" id="plate-ally"></div>
-    <p class="outcome" id="outcome" role="status" aria-live="off"></p>
-   </div>
-   <div class="intro-card" id="intro-card" hidden></div>
-   <button class="skip-fab" id="skip-fab" type="button" hidden><svg><use href="#i-skip"/></svg><span id="skip-label">Skip</span></button>
-  </div>
-  <section class="panel" id="panel-home" aria-label="Start">
-   <div class="cta">
-    <button id="daily-button" class="btn btn-primary" type="button"><svg><use href="#i-play"/></svg><span id="daily-label">Begin today's battle</span></button>
-    <button id="practice-button" class="btn btn-secondary" type="button"><svg><use href="#i-flask"/></svg><span>Practice lab</span></button>
-    <button id="result-link" class="btn btn-quiet" type="button" hidden><span>View today's result</span></button>
-    <p class="note" id="daily-note"></p>
-   </div>
-   <div class="team" aria-label="Today's team">
-    <p class="team-label"><span>Today's six</span><span class="team-hint">Tap an ally to inspect</span></p>
-    <ul class="team-list" id="team-list"></ul>
-   </div>
+   <ul class="team-list" id="team-list" aria-label="Today's team"></ul>
   </section>
-  <section class="panel" id="panel-battle" aria-label="Battle controls" hidden>
-   <div class="command">
-    <div class="command-head">
-     <p class="command-state" id="command-state">Choose a move</p>
-     <div class="command-tools" id="lab-tools" hidden>
-      <span class="badge">Lab</span>
-      <button class="chip-btn" id="lab-undo" type="button"><svg><use href="#i-undo"/></svg>Undo</button>
-      <button class="chip-btn" id="lab-retry" type="button"><svg><use href="#i-retry"/></svg>Retry</button>
-      <button class="chip-btn" id="lab-compare" type="button">Compare</button>
-     </div>
-     <button class="chip-btn chip-strong" id="party-button" type="button"><svg><use href="#i-swap"/></svg><span>Party</span></button>
+  <div class="hud" id="hud" hidden>
+   <div class="plate plate-foe" id="plate-foe"></div>
+   <div class="plate plate-ally" id="plate-ally"></div>
+  </div>
+  <div class="intro-card" id="intro-card" hidden></div>
+  <div class="versus" id="versus" hidden></div>
+  <button class="skip-fab" id="skip-fab" type="button" hidden><span id="skip-label">Skip</span><svg><use href="#i-skip"/></svg></button>
+  <section class="dock" id="panel-battle" aria-label="Battle controls" hidden>
+   <p class="outcome" id="outcome" role="status" aria-live="off"></p>
+   <div class="command" data-busy="true">
+    <p class="command-state" id="command-state">Choose a move</p>
+    <div class="command-tools" id="lab-tools" hidden>
+     <button class="chip-btn" id="lab-undo" type="button"><svg><use href="#i-undo"/></svg>Undo</button>
+     <button class="chip-btn" id="lab-retry" type="button"><svg><use href="#i-retry"/></svg>Retry</button>
+     <button class="chip-btn" id="lab-compare" type="button">Compare</button>
     </div>
     <div class="moves" id="moves" role="group" aria-label="Moves"></div>
-    <p class="lab-notes" id="lab-notes" hidden></p>
+    <button class="party-btn" id="party-button" type="button"><svg><use href="#i-swap"/></svg><span>Party</span><span class="party-pips" id="party-pips" aria-hidden="true"></span><kbd aria-hidden="true">P</kbd></button>
    </div>
+   <p class="lab-notes" id="lab-notes" hidden></p>
   </section>
-  <section class="panel" id="panel-replay" aria-label="Replay controls" hidden>
+  <section class="dock" id="panel-replay" aria-label="Replay controls" hidden>
+   <p class="outcome" id="replay-outcome" role="status" aria-live="off"></p>
    <div class="replay">
     <div class="replay-row">
      <button class="icon-btn" id="rp-prev" type="button" aria-label="Previous knockout"><svg><use href="#i-prev"/></svg></button>
      <button class="icon-btn icon-big" id="rp-play" type="button" aria-label="Play"><svg><use href="#i-play"/></svg></button>
      <button class="icon-btn" id="rp-next" type="button" aria-label="Next knockout"><svg><use href="#i-next"/></svg></button>
+     <div class="timeline" id="timeline"><input id="rp-scrub" type="range" min="0" max="0" value="0" aria-label="Replay position"><div class="timeline-marks" id="rp-marks" aria-hidden="true"></div></div>
+     <span class="rp-status" id="rp-status"></span>
      <label class="select-wrap"><span class="sr-only">Playback speed</span><select id="rp-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
-     <button class="chip-btn" id="rp-decisive" type="button">Decisive exchange</button>
-     <button class="chip-btn" id="rp-download" type="button"><svg><use href="#i-down"/></svg>File</button>
-     <button class="chip-btn" id="rp-exit" type="button">Exit</button>
     </div>
-    <div class="timeline" id="timeline"><input id="rp-scrub" type="range" min="0" max="0" value="0" aria-label="Replay position"><div class="timeline-marks" id="rp-marks" aria-hidden="true"></div></div>
-    <p class="note" id="rp-status"></p>
     <ul class="ko-list" id="rp-kos" aria-label="Knockouts"></ul>
+    <div class="replay-row replay-more">
+     <button class="chip-btn" id="rp-decisive" type="button">Decisive exchange</button>
+     <button class="chip-btn" id="rp-download" type="button"><svg><use href="#i-down"/></svg>Save file</button>
+     <button class="chip-btn" id="rp-exit" type="button">Exit replay</button>
+    </div>
    </div>
   </section>
-  <section class="panel panel-results" id="panel-results" aria-label="Result" hidden>
-   <div class="result" id="result-body"></div>
-  </section>
+  <section class="results" id="panel-results" aria-label="Result" hidden><div class="result" id="result-body"></div></section>
  </main>
 </div>
 <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
  <div class="sheet-head"><h2 id="sheet-title">Sheet</h2><button id="sheet-close" class="icon-btn" type="button" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
  <div class="sheet-body" id="sheet-body"></div>
 </dialog>
+<dialog id="ask" class="ask" aria-labelledby="ask-title"><h2 id="ask-title"></h2><p id="ask-text"></p><div class="ask-actions"><button class="btn btn-glass" id="ask-no" type="button">Cancel</button><button class="btn btn-primary" id="ask-yes" type="button">Continue</button></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="./src/app.js"></script>
 </body>

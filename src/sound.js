@@ -9,7 +9,7 @@ const num=(v,fallback)=>{const n=Number(v);return Number.isFinite(n)?n:fallback}
 
 let ctx=null,output=null,musicBus=null,fxBus=null,limiter=null,windGain=null,windFilter=null,windSrc=null,noiseBuf=null;
 let enabled=readKey('daily-silver-v1:sound-enabled','false')==='true';
-let volume=clamp(num(readKey('daily-silver:volume',.55),.55),.05,1);
+let volume=clamp(num(readKey('daily-silver-v1:volume',readKey('daily-silver:volume',.55)),.55),.05,1);
 let musicLevel=clamp(num(readKey('daily-silver-v1:music-level',.55),.55),0,1);
 let effectsLevel=clamp(num(readKey('daily-silver-v1:effects-level',.8),.8),0,1);
 
@@ -214,7 +214,7 @@ export function setEncounterState({stage,foesDown,critical}={}){
  if(ctx)applyPlan();else plan=musicPlan(state);
 }
 export function getEncounterState(){return {...state}}
-export function setMasterVolume(value){volume=clamp(num(value,.55),.05,1);if(ctx&&enabled)applyOutput();writeKey('daily-silver:volume',String(volume));return volume}
+export function setMasterVolume(value){volume=clamp(num(value,.55),.05,1);if(ctx&&enabled)applyOutput();writeKey('daily-silver-v1:volume',String(volume));return volume}
 export function getMasterVolume(){return volume}
 export function setMusicLevel(value){
  musicLevel=clamp(num(value,0),0,1);
@@ -252,6 +252,9 @@ const CAST_BASE={Fire:280,Water:490,Electric:920,Grass:440,Ice:690,Psychic:650,G
 function impact(detail){
  const o=detail&&typeof detail==='object'?detail:{amount:num(detail,30)};
  const w=clamp(num(o.amount,30)/90,.2,1),type=o.type||'Normal',cat=o.category||(SPECIAL.has(type)?'special':'physical'),a=.11+.13*w;
+ // Every hit gets a crisp transient; strong ones add a low boom underneath.
+ N(.018,{type:'highpass',freq:3400,amp:a*.8,attack:.001});
+ if(w>.45||o.critical)T(64,.34,'sine',a*1.5,.008,-30);
  if(cat==='physical'){
   if(HEAVY.has(type)){T(95,.24,'sine',a*1.4,0,-55);N(.22,{type:'lowpass',freq:520,amp:a*1.2});T(60,.3,'triangle',a,.03,-25)}
   else{T(210,.1,'sawtooth',a,0,-120);N(.09,{type:'bandpass',freq:1900,q:.9,amp:a*1.1});T(90,.18,'triangle',a,.025,-40)}
@@ -276,7 +279,12 @@ const STATUS={
 };
 STATUS.tox=()=>{STATUS.psn();T(160,.3,'sine',.08,.05,-30)};
 const SFX={
- select:()=>{T(510,.055,'square',.08);T(740,.09,'triangle',.08,.047)},
+ // Interface sounds: short and quiet, and they never duck the music.
+ hover:()=>{T(1900,.018,'sine',.016)},
+ select:()=>{T(620,.045,'triangle',.07);T(930,.06,'sine',.05,.03)},
+ confirm:()=>{T(520,.05,'triangle',.09);T(780,.09,'triangle',.08,.04);T(1170,.12,'sine',.045,.08)},
+ queue:()=>{T(700,.04,'triangle',.07);T(700,.05,'triangle',.06,.08)},
+ back:()=>{T(560,.05,'triangle',.07,0,-140)},
  cast:d=>{const t=typeof d==='object'&&d?d.type:d,base=CAST_BASE[t]||390;T(base,.16,'sawtooth',.13,0,base*.25);T(base*1.48,.11,'triangle',.08,.055,-base*.3)},
  impact,
  critical:()=>{duck(.14,.4,.2);T(1200,.08,'square',.08);T(520,.25,'sawtooth',.2,.04,-420);N(.12,{freq:2200,amp:.12})},
@@ -297,6 +305,7 @@ const SFX={
  immune:()=>{T(330,.22,'triangle',.1,0,-190);T(540,.09,'square',.08)},
  blocked:()=>{T(330,.22,'triangle',.1,0,-190);T(540,.09,'square',.08)}
 };
+const UI=new Set(['hover','select','confirm','queue','back']);
 const lastAt=new Map();
 export function sfx(type,detail,opts){
  if(!enabled)return;
@@ -305,7 +314,7 @@ export function sfx(type,detail,opts){
  const fn=SFX[type];if(!fn||!ensure())return;
  const delay=Math.max(0,num(opts?.delay,0)),target=(globalThis.performance?.now?.()??Date.now())+delay*1000,prev=lastAt.get(type);
  if(prev!==undefined&&Math.abs(target-prev)<35)return;lastAt.set(type,target);
- if(type!=='select')duck();
+ if(!UI.has(type))duck();
  baseDelay=delay;
  try{fn(detail)}finally{baseDelay=0}
 }

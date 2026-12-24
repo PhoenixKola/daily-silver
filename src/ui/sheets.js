@@ -1,19 +1,19 @@
 // Dialog sheets: help, settings, archive, dossier/party, move details, lab. One <dialog>, focus restored on close.
-import {pkmnColor,alive,active,DAY_KEY} from '../engine.js';
+import {pkmnColor,alive} from '../engine.js';
 import {MOVES,effectiveness} from '../data.js';
 import {spriteHTML} from '../sprites.js';
 import {bestCounter} from '../matchups.js';
-import {moveFacts,itemEffect,estimateAttack,describeEstimate,typeAdvantageLabel,categoryOf} from '../moveinfo.js';
+import {moveFacts,itemEffect,estimateAttack,describeEstimate,typeAdvantageLabel} from '../moveinfo.js';
 import {conditionsOf,STATUS_LABEL,boostsOf} from '../pres/conditions.js';
 import {isSoundOn,getMasterVolume,getMusicLevel,getEffectsLevel} from '../sound.js';
 import {settings} from '../settings.js';
-import {records,stats,hasReplay,loadRun,dailyKey,store} from '../store.js';
-import {$,esc,icon,typeChip,catChip,pct,hpClass,transition} from './dom.js';
+import {records,stats,hasReplay,loadRun,dailyKey} from '../store.js';
+import {$,esc,icon,typeIcon,typeChip,catChip,pct,hpClass} from './dom.js';
 
 let opener=null,onCloseCb=null,lockedOpen=false;
 const sheet=()=>$('sheet');
-export function openSheet(title,html,{onClose,locked=false,wide=false,tall=false}={}){
- const el=sheet();el.classList.toggle('tall',tall);
+export function openSheet(title,html,{onClose,locked=false,wide=false}={}){
+ const el=sheet();el.classList.toggle('wide',wide);
  $('sheet-title').textContent=title;$('sheet-body').innerHTML=html;
  onCloseCb=onClose||null;lockedOpen=locked;
  $('sheet-close').hidden=locked;
@@ -29,7 +29,7 @@ export function initSheet(){
  $('sheet-close').addEventListener('click',closeSheet);
  sheet().addEventListener('cancel',e=>{if(lockedOpen)e.preventDefault()});
  sheet().addEventListener('close',()=>{
-  const cb=onCloseCb;onCloseCb=null;lockedOpen=false;$('sheet-body').innerHTML='';$('sheet-body').onclick=null;$('sheet-body').onkeydown=null;
+  const cb=onCloseCb;onCloseCb=null;lockedOpen=false;$('sheet-body').innerHTML='';$('sheet-body').onclick=null;$('sheet-body').onkeydown=null;$('sheet-body').onchange=null;$('sheet-body').oninput=null;
   if(opener&&document.contains(opener)&&!opener.disabled&&!opener.hidden)opener.focus();opener=null;cb?.();
  });
  sheet().addEventListener('click',e=>{
@@ -42,16 +42,19 @@ export function initSheet(){
 // ---------- help ----------
 export function helpSheet(){
  openSheet('How to play',`
- <p>Six allies face Trainer Red's six on a moonlit summit. Everyone gets the same team each UTC day. Win or lose, that official attempt is then locked until the next reset.</p>
+ <p>Your six face Trainer Red's six on a moonlit summit. Everyone gets the same team each UTC day, with one official attempt.</p>
  <h3>On your turn</h3>
- <ul class="plain"><li>Pick one of four moves (keys <b>1–4</b>), or open the <b>Party</b> (key <b>P</b>) to switch. Red answers automatically.</li>
- <li>Each move card shows its type, Physical/Special/Status category, power, accuracy, PP and how it matches up. Tap the <b>i</b> for the full description.</li>
- <li>Type advantage is not the same as damage. Power, stats, same-type bonus, held items and barriers all matter, so estimates are shown as ranges.</li></ul>
+ <ul class="plain"><li>Pick a move, or open <b>Party</b> to switch. Red answers automatically.</li>
+ <li>The tag on each card shows how the move matches up. Tap the <b>i</b> for its full effect and a damage estimate.</li>
+ <li>While a turn plays you can tap your next move to queue it. It is cancelled if either side changes Pokémon.</li>
+ <li>Hold anywhere on the scene to fast-forward, or press Skip.</li></ul>
+ <h3>Keyboard</h3>
+ <ul class="plain"><li><b>1–4</b> use a move, with <b>Shift</b> for its details</li><li><b>P</b> party, <b>J</b> journal</li><li>Hold <b>Space</b> to fast-forward, <b>Esc</b> to skip</li></ul>
  <h3>Rules of the era</h3>
  <p>Generation II rules: no abilities or Fairy type, and a move's type decides whether it is Physical or Special. This is a curated simulation, not a cartridge emulator.</p>
  <h3>Practice lab</h3>
- <p>Practice never changes your daily result. In the lab you can undo, retry the same seed, compare moves from the same position and read plain-language explanations. Those tools never exist in official daily play.</p>
- <p>Everything is stored only in this browser. Clearing site data removes it, so export a backup from the archive first.</p>`);
+ <p>Practice never changes your daily result. There you can undo, retry the same seed and compare moves from the same position.</p>
+ <p class="fine">Everything is stored only in this browser. Export a backup from Settings before clearing site data.</p>`);
 }
 
 // ---------- settings ----------
@@ -63,7 +66,7 @@ export function settingsSheet(){
  <div class="row"><span id="l-motion">Reduced motion</span>${seg('motion',[['auto','Auto'],['on','On'],['off','Off']],settings.motion)}</div>
  <div class="row"><span>Visual intensity</span>${seg('intensity',[['full','Full'],['reduced','Reduced'],['minimal','Minimal']],settings.intensity)}</div>
  <div class="row"><span>Battle speed</span>${seg('speed',speeds,settings.speed)}</div>
- <p class="note" style="color:var(--muted);font-size:13px">Reduced motion removes camera shake, parallax and idle movement. Speed only changes pacing. Both apply immediately.</p>
+ <p class="fine">Reduced motion removes camera shake and idle movement. Speed only changes pacing.</p>
  <h3>Sound</h3>
  <div class="row"><label for="s-sound">Sound</label><span class="switch"><input id="s-sound" type="checkbox" ${isSoundOn()?'checked':''}><i></i></span></div>
  <div class="row"><label for="s-volume">Master volume</label><span class="range"><input id="s-volume" type="range" min="5" max="100" value="${Math.round(getMasterVolume()*100)}"><output id="o-volume">${Math.round(getMasterVolume()*100)}%</output></span></div>
@@ -72,7 +75,7 @@ export function settingsSheet(){
  <h3>Display</h3>
  <div class="row"><label for="s-contrast">High contrast</label><span class="switch"><input id="s-contrast" type="checkbox" ${settings.contrast?'checked':''}><i></i></span></div>
  <h3>Your data</h3>
- <div class="actions" style="justify-content:flex-start"><button class="chip-btn" data-act="export" type="button">${icon('down')}Export backup</button><button class="chip-btn" data-act="import" type="button">Import backup</button><button class="chip-btn" data-act="archive" type="button">${icon('book')}Archive</button></div>`);
+ <div class="actions"><button class="chip-btn" data-act="export" type="button">${icon('down')}Export backup</button><button class="chip-btn" data-act="import" type="button">Import backup</button><button class="chip-btn" data-act="archive" type="button">${icon('book')}Archive</button></div>`);
 }
 
 // ---------- dossier / party ----------
@@ -84,57 +87,64 @@ function moveRow(slot,mon,foe,run,side,top){
   estLine=`${eff!==null?`Type: ${typeAdvantageLabel(eff)}. `:''}${describeEstimate(est)}`;
  }
  return `<li class="mini-move" style="--mc:${pkmnColor(m.type)}">
-  <b>${esc(slot.name)}${top?' <span class="tag t-good">Most damage (est.)</span>':''}</b><span class="move-pp ${slot.pp<=2?'low':''}">${slot.pp}/${slot.maxPp} PP</span>
-  <span class="move-meta">${typeChip(m.type)}${catChip(f.category)}<span>${f.power?`${f.power} power`:'—'} · ${f.accuracy}% acc</span></span>
-  <span class="est">${esc(f.text)}</span>
+  <b>${esc(slot.name)}${top?' <span class="tag t-good">Hits hardest</span>':''}</b><span class="move-pp ${slot.pp<=2?'low':''}">${slot.pp}/${slot.maxPp} PP</span>
+  <span class="move-meta">${typeChip(m.type)}${catChip(f.category)}<span>${f.power?`${f.power} power, `:''}${f.accuracy}% accuracy</span></span>
+  ${f.notes.length?`<span class="est">${esc(f.notes.join(' '))}</span>`:''}
   ${estLine?`<span class="est">${esc(estLine)}</span>`:''}
-  ${f.warnings.map(w=>`<span class="warn">⚠ ${esc(w)}</span>`).join('')}
+  ${f.warnings.map(w=>`<span class="warn">${esc(w)}</span>`).join('')}
  </li>`;
 }
-export function monCardHTML(mon,index,{run,foe,open=false,side='p',party=false,isActive=false,mustSwitch=false}={}){
- const p=pct(mon.hp,mon.maxHp),dead=mon.hp<=0,conds=conditionsOf(mon);
- const est=foe&&mon.hp>0?mon.moves.map(s=>({s,e:estimateAttack(s,mon,foe,run,side)})):[];
- const top=est.filter(x=>x.e&&x.e.known&&x.e.max>0&&x.s.name!=='Explosion'&&x.s.name!=='Selfdestruct').sort((a,b)=>b.e.max-a.e.max)[0]?.s;
- const boosts=boostsOf(mon).map(b=>`${b.stat.toUpperCase()} ${b.stage>0?'+':''}${b.stage}`);
- const id=`mon-${side}-${index}`;
- const counter=foe&&side==='p'&&mon.hp>0?bestCounter(mon,foe):null;
- return `<li class="mon-card" data-index="${index}" data-open="${open}">
-  <button class="mon-head" type="button" aria-expanded="${open}" aria-controls="${id}-body" data-toggle="${index}">
-   ${spriteHTML(mon,false)}
-   <span class="mon-id"><b>${esc(mon.name.toUpperCase())}${counter?` <span class="tag t-good" title="${esc(mon.name)} has a super-effective attack against ${esc(foe.name)}">COUNTER · ${esc(counter.name)} ×${counter.multiplier}</span>`:''}</b><small>Lv.${mon.level} · ${mon.types.map(esc).join(' / ')}${isActive?' · In battle':''}${dead?' · Fainted':''}</small></span>
-   <span class="mon-hp">${mon.hp}/${mon.maxHp}<span class="hp-track"><span class="hp-fill ${hpClass(p)}" style="width:${p}%;display:block"></span></span></span>
+const CONDITION={seed:'Seeded',curse:'Cursed',trap:'Trapped',substitute:'Substitute'};
+const sentence=t=>t.charAt(0)+t.slice(1).toLowerCase();
+function rosterCard(mon,i,{run,foe,open,party}){
+ const p=pct(mon.hp,mon.maxHp),dead=mon.hp<=0,inBattle=party&&i===run.pActive;
+ const counter=foe&&!dead?bestCounter(mon,foe):null;
+ const canSend=party&&!dead&&!inBattle;
+ return `<li class="mon-card ${dead?'is-out':''}" data-index="${i}" data-open="${open}" style="--mc:${pkmnColor(mon.types[0])}">
+  <button class="mon-head" type="button" data-toggle="${i}" aria-pressed="${open}" aria-label="${esc(mon.name)}, ${mon.hp} of ${mon.maxHp} HP${counter?`, strong against ${esc(foe.name)}`:''}. Show details">
+   ${spriteHTML(mon,false)}<span class="mon-id"><b>${esc(mon.name)}</b><small>${counter?`<span class="tag t-good">Counter ×${counter.multiplier}</span>`:mon.types.map(esc).join(' / ')}</small></span>
+   <span class="mon-hp"><span class="hp-track"><span class="hp-fill ${hpClass(p)}" style="--hp:${p/100}"></span></span>${dead?'Fainted':`${mon.hp}/${mon.maxHp}`}</span>
   </button>
-  <div class="mon-body" id="${id}-body" ${open?'':'inert'}><div class="mon-inner">
-   <div class="fact"><b>Held item</b><span>${esc(mon.item==='(used)'?'Consumed':mon.item||'None')} — ${esc(itemEffect(mon.item))}</span></div>
-   ${conds.length||boosts.length?`<div class="fact"><b>Condition</b><span>${[...conds.map(c=>STATUS_LABEL[c]||({seed:'Seeded',curse:'Cursed',trap:'Trapped',substitute:'Substitute'}[c]||c)),...boosts].map(esc).join(' · ')}</span></div>`:''}
-   <ul class="mini-moves">${mon.moves.map(s=>moveRow(s,mon,foe,run,side,s===top)).join('')}</ul>
-   ${party?`<div class="mon-actions"><button class="btn btn-primary" style="min-height:48px;max-width:none" type="button" data-switch="${index}" ${dead||isActive?'disabled':''}>${dead?'Fainted':isActive?'Already in battle':`Send out ${esc(mon.name)}`}</button></div>`:''}
-  </div></div>
+  ${canSend?`<button class="quick-send" type="button" data-switch="${i}" aria-label="Send out ${esc(mon.name)}" ${trapReason(run)?'disabled':''}>Send</button>`:inBattle&&!dead?'<span class="in-battle">In battle</span>':''}
  </li>`;
 }
-export function dossierBody(run,{foe,side='p',party=false,openIndex=-1,mustSwitch=false}={}){
- return `<p class="explain">Type advantage is not damage. Estimates add power, stats, same-type bonus, held items and visible barriers, but not critical hits or what the opponent does next.${foe?` Compared against <b>${esc(foe.name)}</b>${foe.hp<foe.maxHp?` at ${foe.hp}/${foe.maxHp} HP`:''}.`:''}</p>
- ${mustSwitch?'<p><b>Your ally fainted.</b> Choose who fights next.</p>':''}
- <ul class="dossier">${run.player.map((m,i)=>monCardHTML(m,i,{run,foe,open:i===openIndex,side,party,isActive:party&&i===run.pActive,mustSwitch})).join('')}</ul>`;
+const trapReason=run=>!run.pendingSwitch&&run.player[run.pActive]?.trapped?`${run.player[run.pActive].name} is trapped and cannot switch out.`:'';
+function detailHTML(mon,i,{run,foe,party}){
+ const est=foe&&mon.hp>0?mon.moves.map(s=>({s,e:estimateAttack(s,mon,foe,run,'p')})):[];
+ const top=est.filter(x=>x.e&&x.e.known&&x.e.max>0&&x.s.name!=='Explosion'&&x.s.name!=='Selfdestruct').sort((a,b)=>b.e.max-a.e.max)[0]?.s;
+ const conds=[...conditionsOf(mon).map(c=>CONDITION[c]||sentence(STATUS_LABEL[c]||c)),...boostsOf(mon).map(b=>`${b.stat.toUpperCase()} ${b.stage>0?'+':''}${b.stage}`)];
+ return `<div class="mon-detail" id="mon-detail" style="--mc:${pkmnColor(mon.types[0])}" aria-live="polite">
+  <div class="detail-top"><div><h3>${esc(mon.name)}</h3><div class="detail-types"><span>Lv. ${mon.level}</span>${mon.types.map(typeChip).join('')}</div></div>${spriteHTML(mon,false)}</div>
+  ${conds.length?`<div class="tags">${conds.map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</div>`:''}
+  <p class="fact"><b>${esc(mon.item==='(used)'?'Item consumed':mon.item||'No item')}</b> ${esc(itemEffect(mon.item))}</p>
+  <ul class="mini-moves">${mon.moves.map(s=>moveRow(s,mon,foe,run,'p',s===top)).join('')}</ul>
+ </div>`;
 }
 export function dossierSheet(run,{openIndex=0,party=false,foe,mustSwitch=false,title,onSwitch}={}){
  const opponent=foe||(run.phase==='battle'?run.foe[run.eActive]:run.foe[0]);
- openSheet(title||(party?'Party':'Team dossier'),dossierBody(run,{foe:opponent,party,openIndex,mustSwitch}),{locked:mustSwitch,tall:true});
+ let open=openIndex>=0?openIndex:run.pActive;const trapped=party?trapReason(run):'';
+ const view=()=>({run,foe:opponent,party});
+ openSheet(title||(party?'Party':"Today's team"),`${trapped?`<p class="trap-note">${esc(trapped)}</p>`:''}
+  <div class="party"><ul class="roster">${run.player.map((m,i)=>rosterCard(m,i,{...view(),open:i===open})).join('')}</ul>${detailHTML(run.player[open],open,view())}</div>
+  <p class="fine">Damage estimates against ${esc(opponent.name)} leave out critical hits and whatever Red does next.</p>`,{locked:mustSwitch,wide:true});
  const body=$('sheet-body');
+ const select=(i,scroll)=>{
+  if(i===open)return;open=i;
+  body.querySelectorAll('.mon-card').forEach(c=>{const on=Number(c.dataset.index)===i;c.dataset.open=String(on);c.querySelector('[data-toggle]').setAttribute('aria-pressed',String(on))});
+  $('mon-detail').outerHTML=detailHTML(run.player[i],i,view());
+  if(scroll&&matchMedia('(max-width:820px)').matches)$('mon-detail').scrollIntoView({block:'nearest',behavior:document.documentElement.dataset.motion==='reduced'?'auto':'smooth'});
+ };
  body.onclick=e=>{
-  const sw=e.target.closest('[data-switch]');
-  if(sw){onSwitch?.(Number(sw.dataset.switch));return}
-  const t=e.target.closest('[data-toggle]');if(!t)return;
-  const card=t.closest('.mon-card'),open=card.dataset.open!=='true';
-  body.querySelectorAll('.mon-card').forEach(c=>{c.dataset.open='false';c.querySelector('.mon-body').setAttribute('inert','');c.querySelector('[data-toggle]').setAttribute('aria-expanded','false')});
-  if(open){card.dataset.open='true';card.querySelector('.mon-body').removeAttribute('inert');t.setAttribute('aria-expanded','true');setTimeout(()=>card.scrollIntoView({block:'nearest',behavior:'smooth'}),240)}
+  const sw=e.target.closest('[data-switch]');if(sw){onSwitch?.(Number(sw.dataset.switch));return}
+  const t=e.target.closest('[data-toggle]');if(t)select(Number(t.dataset.toggle),true);
  };
  body.onkeydown=e=>{
-  if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+  const step={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!step)return;
   const heads=[...body.querySelectorAll('[data-toggle]')],i=heads.indexOf(document.activeElement);
-  if(i<0)return;e.preventDefault();heads[(i+(e.key==='ArrowDown'?1:-1)+heads.length)%heads.length].focus();
+  if(i<0)return;e.preventDefault();const n=(i+step+heads.length)%heads.length;heads[n].focus();select(n);
  };
- if(openIndex>=0)body.querySelector(`.mon-card[data-index="${openIndex}"] [data-toggle]`)?.focus({preventScroll:true});body.scrollTop=0;
+ const first=party?body.querySelector(`.mon-card[data-index="${open}"] [data-switch]:not([disabled])`):null;
+ (first||body.querySelector(`.mon-card[data-index="${open}"] [data-toggle]`))?.focus({preventScroll:true});
 }
 
 // ---------- single move details ----------
@@ -145,30 +155,46 @@ export function moveSheet(slot,mon,foe,run){
   <div class="move-meta">${typeChip(f.type)}${catChip(f.category)}<span>${f.power?`${f.power} power`:'No direct damage'} · ${f.accuracy}% accuracy · ${slot.pp}/${slot.maxPp} PP</span></div>
   <p>${esc(f.text)}</p>
   ${f.warnings.length?`<h3>Watch out</h3><ul class="plain">${f.warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
-  ${foe?`<h3>Against ${esc(foe.name)}</h3><p>${eff!==null?`<b>${esc(typeAdvantageLabel(eff))}</b>. `:''}${esc(describeEstimate(est))}</p><p class="explain">Type multiplier and damage are different things. This range excludes critical hits and the opponent's hidden choice. It does include same-type bonus, held items, stat stages and visible barriers.</p>`:''}`);
+  ${foe?`<h3>Against ${esc(foe.name)}</h3><p>${eff!==null?`<b>${esc(typeAdvantageLabel(eff))}</b>. `:''}${esc(describeEstimate(est))}</p><p class="fine">The range includes same-type bonus, held items, stat stages and visible barriers. It leaves out critical hits.</p>`:''}`);
 }
 
 // ---------- archive ----------
-export function archiveSheet({today}){
- const s=stats(today),recs=records().filter(x=>x.mode==='daily'&&typeof x.date==='string');
- const winPct=s.played?Math.round(s.wins/s.played*100):0;
- const days=Array.from({length:14},(_,i)=>{const d=new Date(today+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-i-1);return d.toISOString().slice(0,10)});
- const cards=recs.length?recs.slice(0,30).map(r=>{
-  const id=`daily:${r.date}`,rec=hasReplay(id),save=loadRun(dailyKey(r.date));
-  const team=Array.isArray(r.party)?r.party.slice(0,6).map(n=>{try{return spriteHTML(String(n))}catch{return ''}}).join(''):'';
-  return `<li class="record"><header><b>${esc(r.date)}</b><span class="${r.won?'win':'loss'}">${r.won?'Victory':'Defeat'}</span></header>
-  <div class="mini-team">${team||'<small style="color:var(--muted)">Team details unavailable for this record</small>'}</div>
-  <small style="color:var(--muted)">${Number.isInteger(r.remaining)?r.remaining:'–'}/6 survivors · ${Number.isInteger(r.turns)?r.turns-1:'–'} turns · score ${Number.isFinite(r.score)?r.score:'–'}</small>
-  <footer>${save?`<button class="chip-btn" type="button" data-act="result" data-date="${esc(r.date)}">View result</button>`:''}
-  ${rec?`<button class="chip-btn" type="button" data-act="replay" data-id="${esc(id)}">${icon('play')}Watch recorded battle</button>`:'<small style="color:var(--muted);align-self:center">Text recap only (recorded before replays existed)</small>'}
-  <button class="chip-btn" type="button" data-act="archive-play" data-date="${esc(r.date)}">Play this day again</button></footer></li>`;
- }).join(''):'<p style="color:var(--muted)">Finish an official daily battle to start your archive.</p>';
- openSheet('Archive',`
-  <div class="stat-row"><div><b>${s.wins}</b><small>Victories</small></div><div><b>${winPct}%</b><small>Win rate</small></div><div><b>${s.best}</b><small>Best streak</small></div></div>
-  <h3>Completed daily battles</h3><ul class="records">${cards}</ul>
-  <h3>Replay a past day (practice)</h3><p style="color:var(--muted);font-size:14px">Watching a recording and playing a day again are different: a replay shows your battle, replaying the day starts a fresh practice run with that day's team.</p>
-  <div class="actions" style="justify-content:flex-start">${days.map(d=>`<button class="chip-btn" type="button" data-act="archive-play" data-date="${d}">${d}</button>`).join('')}</div>
-  <h3>Backup</h3><div class="actions" style="justify-content:flex-start"><button class="chip-btn" data-act="export" type="button">${icon('down')}Export JSON</button><button class="chip-btn" data-act="import" type="button">Import JSON</button></div>`);
+const monthName=ym=>new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(ym+'-01T12:00:00Z'));
+const longDay=d=>new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
+const shiftMonth=(ym,n)=>{const d=new Date(ym+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,7)};
+const FIRST_DAY='2026-01-01';
+export function archiveSheet({today,day=today}){
+ const s=stats(today),byDate=new Map(records().filter(x=>x.mode==='daily'&&typeof x.date==='string').map(r=>[r.date,r]));
+ const oldest=[FIRST_DAY,...byDate.keys()].sort()[0].slice(0,7),newest=today.slice(0,7);
+ let month=day.slice(0,7),picked=day;
+ const calendar=()=>{
+  const first=new Date(month+'-01T00:00:00Z'),lead=(first.getUTCDay()+6)%7,count=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();
+  const cells=Array.from({length:count},(_,i)=>{
+   const d=`${month}-${String(i+1).padStart(2,'0')}`,r=byDate.get(d),cls=[r?(r.won?'won':'lost'):'',d===today?'today':''].join(' ').trim();
+   return `<button type="button" data-day="${d}" class="${cls}" ${i===0?`style="grid-column:${lead+1}"`:''} aria-pressed="${d===picked}" aria-label="${esc(longDay(d))}${r?r.won?', victory':', defeat':''}" ${d>today?'disabled':''}>${i+1}</button>`}).join('');
+  return `<div class="cal-head"><button class="icon-btn" type="button" data-month="-1" aria-label="Earlier month" ${month<=oldest?'disabled':''}>${icon('chev')}</button><b>${esc(monthName(month))}</b><button class="icon-btn" type="button" data-month="1" aria-label="Later month" ${month>=newest?'disabled':''}>${icon('chev')}</button></div>
+  <div class="cal">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>`<span aria-hidden="true">${x}</span>`).join('')}${cells}</div>
+  <div class="legend"><span><i></i>Victory</span><span><i class="l"></i>Defeat</span></div>`;
+ };
+ const detail=()=>{
+  const r=byDate.get(picked),id=`daily:${picked}`,rec=hasReplay(id),save=loadRun(dailyKey(picked));
+  const team=r&&Array.isArray(r.party)?r.party.slice(0,6).map(n=>{try{return spriteHTML(String(n))}catch{return ''}}).join(''):'';
+  const facts=r?`${Number.isInteger(r.remaining)?r.remaining:'–'} of 6 survived, ${Number.isInteger(r.turns)?r.turns-1:'–'} turns, score ${Number.isFinite(r.score)?r.score.toLocaleString('en-US'):'–'}`:'';
+  return `<h3>${esc(longDay(picked))}</h3>${r?`<p><b class="${r.won?'win':'loss'}">${r.won?'Victory':'Defeat'}</b><br>${facts}</p>${team?`<div class="mini-team">${team}</div>`:''}`
+   :`<p>${picked===today?save?'Your official battle is in progress.':"Today's official battle is waiting on the summit.":'You did not finish this day.'}</p>`}
+  <div class="actions">${r&&save?`<button class="chip-btn" type="button" data-act="result" data-date="${picked}">View result</button>`:''}
+  ${rec&&r?`<button class="chip-btn" type="button" data-act="replay" data-id="${esc(id)}">${icon('play')}Watch battle</button>`:''}
+  ${picked!==today||r?`<button class="chip-btn" type="button" data-act="archive-play" data-date="${picked}">${icon('flask')}Practise this day</button>`:''}</div>
+  ${r&&!rec?'<p class="fine">No recording was kept for this battle.</p>':''}`;
+ };
+ openSheet('Archive',`<div class="stat-row"><div><b>${s.wins}</b><small>Victories</small></div><div><b>${s.played?Math.round(s.wins/s.played*100):0}%</b><small>Win rate</small></div><div><b>${s.streak}</b><small>Streak</small></div><div><b>${s.best}</b><small>Best streak</small></div></div>
+  <div class="archive"><div id="cal">${calendar()}</div><div class="day" id="day">${detail()}</div></div>`,{wide:true});
+ return e=>{
+  const m=e.target.closest('[data-month]'),d=e.target.closest('[data-day]');
+  if(m){month=shiftMonth(month,Number(m.dataset.month));$('cal').innerHTML=calendar();($('cal').querySelector(`[data-month="${m.dataset.month}"]:not([disabled])`)||$('cal').querySelector('[data-month]:not([disabled])'))?.focus();return true}
+  if(d){picked=d.dataset.day;$('cal').querySelectorAll('[data-day]').forEach(b=>b.setAttribute('aria-pressed',String(b===d)));$('day').innerHTML=detail();return true}
+  return false;
+ };
 }
 
 // ---------- practice lab ----------
@@ -176,12 +202,12 @@ export function labSheet({practice,foeNames}){
  const resume=practice&&practice.phase==='battle';
  openSheet('Practice lab',`
   <p>Practice never touches your daily result. <b>Laboratory assist</b> adds undo, retry, move comparison and plain-language explanations. Official daily play never has them.</p>
-  ${resume?`<h3>Saved practice</h3><p>Turn ${practice.turn}, ${alive(practice.player)}/6 allies, Red ${alive(practice.foe)}/6.${practice.lab?' (Laboratory)':''}</p><div class="actions" style="justify-content:flex-start"><button class="btn btn-primary" data-act="lab-resume" data-autofocus type="button" style="max-width:none">Resume practice</button></div>`:''}
+  ${resume?`<h3>Saved practice</h3><p>Turn ${practice.turn}, ${alive(practice.player)}/6 allies, Red ${alive(practice.foe)}/6.${practice.lab?' (Laboratory)':''}</p><div class="actions"><button class="btn btn-primary" data-act="lab-resume" data-autofocus type="button">Resume practice</button></div>`:''}
   <h3>${resume?'Or start new (replaces the saved practice)':'Start practice'}</h3>
   <div class="row"><span id="l-focus">Opponent</span><div class="dd" id="lab-focus" data-value="0"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="l-focus"><span class="dd-label">Full battle</span><svg aria-hidden="true"><use href="#i-chev"/></svg></button><ul class="dd-list" role="listbox" tabindex="-1" hidden><li role="option" data-v="0" aria-selected="true">Full battle</li>${foeNames.map((n,i)=>i?`<li role="option" data-v="${i}" aria-selected="false">Start vs ${esc(n)}</li>`:'').join('')}</ul></div></div>
   <div class="row"><label for="lab-assist">Laboratory assist (undo, compare, explain)</label><span class="switch"><input id="lab-assist" type="checkbox" checked><i></i></span></div>
-  <div class="actions" style="justify-content:flex-start;margin-top:12px"><button class="btn ${resume?'btn-secondary':'btn-primary'}" data-act="lab-new" ${resume?'':'data-autofocus'} type="button" style="max-width:none">${resume?'Replace and start new':'Start practice'}</button>
-  ${practice?`<button class="btn btn-secondary" data-act="lab-retry-last" type="button">Retry the same team and seed</button>`:''}</div>`);
+  <div class="actions"><button class="btn ${resume?'btn-glass':'btn-primary'}" data-act="lab-new" ${resume?'':'data-autofocus'} type="button">${resume?'Replace and start new':'Start practice'}</button>
+  ${practice?`<button class="btn btn-glass" data-act="lab-retry-last" type="button">Retry the same team and seed</button>`:''}</div>`);
  bindDropdowns($('sheet-body'));
 }
 
@@ -207,6 +233,6 @@ function bindDropdowns(root){
 export function compareSheet(results,names){
  const rows=results.map((r,i)=>r.ok?`<li class="record"><header><b>${esc(names[i]||'Option '+(i+1))}</b><span>${r.first==='p'?'You move first':r.first==='e'?'Red moves first':''}</span></header>
   <small>Deals ${r.dealt} to ${esc(r.before.foe.name)}${r.foeFainted>0?' (knockout)':''} · takes ${r.taken}${r.allyFainted>0?' (your ally faints)':''}</small>
-  <small style="color:var(--muted)">${r.notes.slice(0,5).map(esc).join(' · ')}</small></li>`:`<li class="record"><b>${esc(names[i]||'Option '+(i+1))}</b><small>Not available</small></li>`).join('');
- openSheet('Compare from this position',`<p class="explain">Every option below starts from the same position and the same random state, so differences come from your choice alone. Nothing here changes your battle.</p><ul class="records">${rows}</ul>`);
+  <small>${r.notes.slice(0,5).map(esc).join(' · ')}</small></li>`:`<li class="record"><b>${esc(names[i]||'Option '+(i+1))}</b><small>Not available</small></li>`).join('');
+ openSheet('Compare from this position',`<p>Every option below starts from the same position and the same random state, so differences come from your choice alone. Nothing here changes your battle.</p><ul class="records">${rows}</ul>`);
 }

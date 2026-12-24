@@ -7,22 +7,25 @@ export function createDirector(timers=defaultTimers){
  let session=0,current=null;
  const api={
   get active(){return !!current},
+  // Change speed mid-sequence (hold to fast-forward) without losing the position on the timeline.
+  setRate(rate){if(current)current.setSpeed(rate)},
   skip(){if(current){current.skipped=true;current.wake()}},
   cancel(){if(current){current.cancelled=true;current.wake()}},
   async play(cues,handlers,{rate=1}={}){
    if(current)api.cancel();
    const id=++session;
-   const run={skipped:false,cancelled:false,wake:()=>{}};
+   const run={skipped:false,cancelled:false,wake:()=>{},setSpeed:()=>{}};
    current=run;
-   const speed=Math.max(.25,Math.min(8,rate));
-   const start=timers.now();
+   const clampRate=r=>Math.max(.25,Math.min(8,r));
+   let speed=clampRate(rate),origin=timers.now(),elapsed=0;
+   const position=()=>elapsed+(timers.now()-origin)*speed;
+   run.setSpeed=r=>{elapsed=position();origin=timers.now();speed=clampRate(r);run.wake()};
    const ordered=cues.map((cue,i)=>({cue,i})).sort((a,b)=>a.cue.t-b.cue.t||a.i-b.i);
    let fired=0;
    try{
     for(const {cue} of ordered){
-     const due=start+cue.t/speed;
      while(!run.skipped&&!run.cancelled){
-      const wait=due-timers.now();
+      const wait=(cue.t-position())/speed;
       if(wait<=1)break;
       await new Promise(resolve=>{
        let timer=null;

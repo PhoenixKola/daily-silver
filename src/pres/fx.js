@@ -1,9 +1,12 @@
 // Effect families and signature move spectacle. Cosmetic only: uses its own tiny PRNG so it
 // can never consume or influence battle randomness. Works from either side.
-import {frame,SHAPES,img} from './assets.js';
+import {frame,SHAPES} from './assets.js';
 
-export const POS={p:{x:191,y:240},e:{x:554,y:172}};
-export const FEET={p:{x:191,y:331},e:{x:554,y:243}};
+// Battle positions in world units. Mutated in place by setFormation so every effect follows the layout.
+export const POS={p:{x:196,y:250},e:{x:560,y:166}};
+export const FEET={p:{x:196,y:352},e:{x:560,y:246}};
+const FORMATIONS={wide:{p:[196,352,102],e:[560,246,80]},tall:{p:[238,392,102],e:[498,232,80]},side:{p:[262,376,74],e:[470,250,58]}};
+export function setFormation(name){for(const side of ['p','e']){const [x,foot,up]=FORMATIONS[name][side];FEET[side].x=POS[side].x=x;FEET[side].y=foot;POS[side].y=foot-up}}
 export const TYPE_COLORS={Normal:'#f3e8c4',Fire:'#ff8650',Water:'#62d7fa',Electric:'#ffe36b',Grass:'#8ce67b',Ice:'#befbff',Fighting:'#ffae77',Poison:'#c991f7',Ground:'#cda36d',Flying:'#def7ff',Psychic:'#ffa3de',Bug:'#c4eb71',Rock:'#b8b0a7',Ghost:'#a9a0ff',Dragon:'#fc92e2',Dark:'#8e8eac',Steel:'#e0f5fc'};
 const clamp01=x=>Math.max(0,Math.min(1,x));
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -12,6 +15,7 @@ const out=t=>1-(1-t)*(1-t);
 export function seeded(seed){let s=(seed>>>0)||1;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
 const hashStr=str=>{let h=2166136261;for(const c of String(str)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 
+export const rgbOf=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
 const px=(ctx,x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function pixLine(ctx,x1,y1,x2,y2,w,color){
  const dx=x2-x1,dy=y2-y1,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(w*.8)));
@@ -29,7 +33,7 @@ function ring(ctx,x,y,rx,ry,color,w=3,alpha=1){
 const lerpPt=(a,b,t)=>({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t)});
 
 // ---- particle pool (no per-frame allocation) ----
-const MAX=360;
+const MAX=520;
 const pool=Array.from({length:MAX},()=>({on:false,x:0,y:0,vx:0,vy:0,g:0,t0:0,life:0,size:2,color:'#fff',shape:0,drag:0}));
 let cursor=0;
 export function spawn(now,x,y,{vx=0,vy=0,g=0,life=600,size=3,color='#fff',shape=0,drag=0}={}){
@@ -57,7 +61,6 @@ export function clearParticles(){for(const p of pool)p.on=false}
 const effects=[];
 export function addEffect(e){effects.push(e);return e}
 export function clearEffects(){effects.length=0;clearParticles()}
-export function activeEffects(){return effects.length}
 export function drawEffects(ctx,now,intensity=1){
  for(let i=effects.length-1;i>=0;i--){
   const e=effects[i],p=(now-e.t0)/e.dur;
@@ -67,8 +70,7 @@ export function drawEffects(ctx,now,intensity=1){
   try{(DRAW[e.kind]||(()=>{}))(ctx,e,clamp01(p),now,intensity)}finally{ctx.restore()}
  }
 }
-// is something still animating (used to decide when the scene may idle)
-export const busy=()=>effects.length>0;
+export const busy=now=>effects.length>0||pool.some(p=>p.on&&now-p.t0<=p.life);
 
 // ---- release (travel) effects by family ----
 const DRAW={};
@@ -95,11 +97,11 @@ const FAMILY_TRAVEL={
   const t=e.type,r=seeded(hashStr(e.move));
   if(t==='Ground'||t==='Rock'||t==='Fighting'){
    for(let k=0;k<3;k++){const q=clamp01(p*1.4-k*.15);ring(ctx,b.x,FEET[e.targetSide].y-2,20+q*150,6+q*30,color,4,1-q)}
-   if(t==='Rock')for(let i=0;i<9;i++){const x=b.x-90+r()*180,y=-20+ease(clamp01(p*1.5-r()*.4))*(b.y+40);px(ctx,x,y,10,10,i%2?'#b8b0a7':'#6f7f9b');}
+   if(t==='Rock')for(let i=0;i<9;i++){const x=b.x-90+r()*180,y=-120+ease(clamp01(p*1.5-r()*.4))*(b.y+140);px(ctx,x,y,10,10,i%2?'#b8b0a7':'#6f7f9b');}
   }else if(t==='Ice'||t==='Flying'||t==='Dragon'){
    for(let i=0;i<14;i++){const x=b.x-110+r()*220,y=-10+((p*1.2+r())%1)*(b.y+60);frame(ctx,'snow',SHAPES.snow.flakes,x,y,{scale:.28,alpha:1-p*.5})}
   }else if(t==='Electric'){
-   for(let k=0;k<3;k++){const x=b.x-70+k*70+(r()-.5)*30,q=clamp01(p*2-k*.2);if(q>0&&q<1)bolt(ctx,x,0,x+(r()-.5)*30,b.y+20,hashStr(e.move)+k+Math.floor(p*14),'#ffe36b')}
+   for(let k=0;k<3;k++){const x=b.x-70+k*70+(r()-.5)*30,q=clamp01(p*2-k*.2);if(q>0&&q<1)bolt(ctx,x,-170,x+(r()-.5)*30,b.y+20,hashStr(e.move)+k+Math.floor(p*14),'#ffe36b')}
   }else{
    for(let k=0;k<3;k++){const q=clamp01(p*1.5-k*.2);ring(ctx,b.x,b.y,18+q*130,18+q*130,color,4,1-q)}
   }
@@ -142,8 +144,7 @@ const FAMILY_TRAVEL={
  // --- signature moves ---
  thunderbolt(ctx,e,p,now,a,b,color){
   const seed=hashStr('tb')+Math.floor(p*16);
-  if(p<.25){ctx.globalAlpha=.4*(p/.25);ctx.fillStyle='#10163a';ctx.fillRect(0,0,768,398)}
-  if(p>.15){const q=clamp01((p-.15)/.2);if(q<1||p<.7)bolt(ctx,b.x+(e.side==='p'?-30:30),-10,b.x,b.y+30,seed,'#ffe36b',true)}
+  if(p>.15){const q=clamp01((p-.15)/.2);if(q<1||p<.7)bolt(ctx,b.x+(e.side==='p'?-30:30),-170,b.x,b.y+30,seed,'#ffe36b',true)}
   if(p>.2&&p<.8)frame(ctx,'electric',SHAPES.electric.burstL,b.x,b.y,{scale:.9,alpha:1-p*.6,blend:'lighter'});
  },
  psychic(ctx,e,p,now,a,b){
@@ -180,12 +181,6 @@ const FAMILY_TRAVEL={
 };
 DRAW.shock=(ctx,e,p)=>{ring(ctx,e.x,e.y,16+p*e.r,5+p*e.r*.22,e.color||'#eef5fb',4,1-p);frame(ctx,'light',SHAPES.light.ring,e.x,e.y,{scale:.3+p*(e.r/110),alpha:(1-p)*.7,blend:'lighter'})};
 DRAW.frame=(ctx,e,p)=>{frame(ctx,e.sheet,e.index,e.x+(e.dx||0)*p,e.y+(e.dy||0)*p,{scale:mix(e.s0,e.s1,out(p)),alpha:e.fade===false?1:1-p*p,rot:e.rot||0,flip:e.flip,blend:e.blend||'lighter'})};
-DRAW.text=(ctx,e,p)=>{
- const y=e.y-e.rise*out(p),a=p<.8?1:1-(p-.8)/.2;
- ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';
- const scale=e.big?1.35:1;ctx.font=`800 ${Math.round(22*scale)}px "Segoe UI",system-ui,sans-serif`;ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='#0d1b3a';ctx.strokeText(e.text,e.x,y);ctx.fillStyle=e.color||'#fff4c6';ctx.fillText(e.text,e.x,y);
-};
-DRAW.flash=(ctx,e,p)=>{ctx.globalAlpha=e.alpha*(1-p);ctx.fillStyle=e.color;ctx.fillRect(0,0,768,398)};
 DRAW.motes=(ctx,e,p)=>{
  // recall: motes converge on the point; arrival: motes burst outward
  const r=seeded(e.seed||1),conv=e.mode==='in';
@@ -213,22 +208,41 @@ export function spawnImpact(now,{family,type,targetSide,side,critical,finisher,e
  const big=finisher?1.5:critical?1.25:effectiveness>=2?1.1:1;
  const add=(o)=>addEffect({t0:now,...o});
  const flashSheet=(sheet,idx,s0,s1,dur=360,extra={})=>add({kind:'frame',dur,sheet,index:idx,x:T.x,y:T.y,s0:s0*big,s1:s1*big,...extra});
+ // What each type looks like when it lands; k scales it (small for physical contact, large for beams).
+ const element=k=>{
+  const debris=(colors,n,speed)=>burst(now,F.x,F.y-8,Math.round(n*k*intensity),{speed:speed*big,angle:-Math.PI/2,spread:1.9,life:760,size:6,g:620,colors,rand});
+  switch(type){
+   case 'Fire':flashSheet('fire',SHAPES.fire.ball,.4*k,1.1*k,420,{blend:'lighter'});flashSheet('fire',SHAPES.fire.break,.5*k,1.3*k,560,{blend:'lighter'});break;
+   case 'Water':flashSheet('water',SHAPES.water.collapse,.6*k,1.1*k,460,{blend:'source-over'});flashSheet('water',SHAPES.water.ring,.4*k,1.3*k,560,{blend:'source-over',y:F.y-8});break;
+   case 'Electric':flashSheet('electric',SHAPES.electric.burstL,.5*k,1.2*k,380,{blend:'lighter'});break;
+   case 'Ice':flashSheet('ice-barrier',SHAPES['ice-barrier'].shards,.4*k,1.25*k,520,{blend:'source-over'});flashSheet('ice-barrier',SHAPES['ice-barrier'].sparkle,.8*k,1.1*k,420,{blend:'lighter',y:T.y-14});add({kind:'shock',dur:460,x:F.x,y:F.y,r:130*k,color:'#befbff'});break;
+   case 'Grass':flashSheet('drain',SHAPES.drain.absorb,.4*k,1.1*k,400,{blend:'lighter'});SHAPES.drain.leaves.forEach((leaf,i)=>flashSheet('drain',leaf,.35,.5,560,{x:T.x+(i-1)*46*k,y:T.y-20+i%2*34,rot:i*.9-.7,blend:'source-over'}));break;
+   case 'Psychic':flashSheet('psychic',SHAPES.psychic.spiral,.9*k,.2,440,{blend:'lighter'});flashSheet('psychic',SHAPES.psychic.spark,.4*k,1.1*k,360,{blend:'lighter'});break;
+   case 'Ghost':case 'Dark':flashSheet('psychic',SHAPES.psychic.spiral,1.2*k,.15,520,{blend:'source-over'});add({kind:'shock',dur:520,x:T.x,y:T.y,r:120*k,color:'#7a63e8'});for(let i=0;i<18*k*intensity;i++){const a=rand()*6.28;spawn(now+i*9,T.x+Math.cos(a)*78,T.y+Math.sin(a)*78,{vx:-Math.cos(a)*150,vy:-Math.sin(a)*150,life:500,size:5,color:i%3?'#5a3fc4':'#b9a6ff'})}break;
+   case 'Poison':flashSheet('status',SHAPES.status.poison,.3*k,.9*k,520,{blend:'source-over'});debris(['#c991f7','#8d4fc4','#e6c4ff'],16,190);break;
+   case 'Ground':case 'Rock':debris(type==='Rock'?['#8f857a','#c9bfb0','#5e564f']:['#b98a52','#e0bd86','#7a5630'],30,330);for(const d of [0,90,180])add({kind:'shock',t0:now+d,dur:520,x:F.x,y:F.y,r:(120+d*.6)*k,color:'#e0bd86'});flashSheet('impact',SHAPES.impact.star8,.4*k,.9*k,260);break;
+   case 'Flying':case 'Dragon':for(const d of [0,70,140])add({kind:'shock',t0:now+d,dur:480,x:T.x,y:T.y+d*.12,r:(90+d*.6)*k,color:type==='Flying'?'#def7ff':'#b9a0ff'});flashSheet('impact',SHAPES.impact.slashA,.8*k,1.2*k,320,{rot:-.5});if(type==='Dragon')flashSheet('psychic',SHAPES.psychic.double,.4*k,1.1*k,460,{blend:'lighter'});break;
+   case 'Steel':flashSheet('impact',SHAPES.impact.spark,.6*k,1.3*k,320);add({kind:'shock',dur:380,x:T.x,y:T.y,r:100*k,color:'#e0f5fc'});break;
+   default:flashSheet('impact',effectiveness>=2||critical?SHAPES.impact.starL:SHAPES.impact.star8,.5*k,1.1*k);
+  }
+ };
  switch(family){
-  case 'contact':case 'extremespeed':flashSheet('impact',SHAPES.impact.star8,.5,1.1);break;
-  case 'slash':flashSheet('impact',SHAPES.impact.slashA,.9,1.2,300,{rot:-.4});flashSheet('impact',SHAPES.impact.slashB,.9,1.25,300,{rot:.3,x:T.x+8,y:T.y-4});break;
-  case 'projectile':case 'inflict':case 'beam':flashSheet('impact',effectiveness>=2||critical?SHAPES.impact.starL:SHAPES.impact.star8,.5,1.0);break;
-  case 'area':flashSheet('impact',SHAPES.impact.star8,.6,1.2);break;
+  case 'contact':case 'extremespeed':if(type!=='Normal')element(.72);flashSheet('impact',SHAPES.impact.star8,.5,1.1);break;
+  case 'slash':flashSheet('impact',SHAPES.impact.slashA,.9,1.2,300,{rot:-.4});flashSheet('impact',SHAPES.impact.slashB,.9,1.25,300,{rot:.3,x:T.x+8,y:T.y-4});if(type!=='Normal')element(.6);break;
+  case 'projectile':case 'inflict':case 'drain':element(1);break;
+  case 'beam':element(1.2);break;
+  case 'area':element(1.35);break;
   case 'bodyslam':add({kind:'shock',dur:520,x:F.x,y:F.y,r:170*big,color:'#eef5fb'});flashSheet('snow',SHAPES.snow.ring,.5,1.2,520,{x:F.x,y:F.y-10,blend:'source-over'});flashSheet('impact',SHAPES.impact.starL,.5,1.1,260);break;
   case 'thunderbolt':flashSheet('electric',SHAPES.electric.burstL,.6,1.3,420,{blend:'lighter'});add({kind:'shock',dur:420,x:F.x,y:F.y,r:90,color:'#ffe36b'});break;
   case 'psychic':flashSheet('psychic',SHAPES.psychic.spiral,1.1,.2,480);flashSheet('psychic',SHAPES.psychic.spark,.5,1.2,380);break;
   case 'gigadrain':flashSheet('drain',SHAPES.drain.absorb,.5,1.1,380);break;
   case 'fireblast':flashSheet('fire',SHAPES.fire.ball,.6,1.5,520,{blend:'lighter'});flashSheet('fire',SHAPES.fire.break,.8,1.6,640,{blend:'lighter'});break;
   case 'surf':flashSheet('water',SHAPES.water.collapse,.9,1.4,520,{blend:'source-over',x:T.x,y:T.y+10});flashSheet('water',SHAPES.water.ring,.5,1.5,640,{blend:'source-over',y:F.y-8});break;
-  case 'shadowball':flashSheet('impact',SHAPES.impact.starL,.5,1.1,380,{blend:'source-over'});add({kind:'shock',dur:420,x:T.x,y:T.y,r:100,color:'#a99cf5'});break;
+  case 'shadowball':element(1.25);break;
   case 'sacredfire':flashSheet('fire',SHAPES.fire.ball,.7,1.7,560,{blend:'lighter'});break;
-  case 'aeroblast':flashSheet('impact',SHAPES.impact.starL,.6,1.3,360);add({kind:'shock',dur:480,x:T.x,y:T.y,r:140,color:'#def7ff'});break;
+  case 'aeroblast':element(1.4);add({kind:'shock',dur:480,x:T.x,y:T.y,r:140,color:'#def7ff'});break;
   case 'explosion':flashSheet('fire',SHAPES.fire.ball,1,2.4,640,{blend:'lighter'});add({kind:'shock',dur:640,x:T.x,y:T.y+30,r:260,color:'#ffe5a3'});break;
-  default:flashSheet('impact',SHAPES.impact.star8,.5,1.1);
+  default:element(1);
  }
  // snow reacts to every real hit: a puff at the target's feet and kicked-up flecks
  add({kind:'frame',dur:520,sheet:'snow',index:SHAPES.snow.puff,x:F.x,y:F.y-6,s0:.45,s1:.9*big,blend:'source-over',fade:true});
@@ -238,8 +252,6 @@ export function spawnImpact(now,{family,type,targetSide,side,critical,finisher,e
  if(type==='Electric')burst(now,T.x,T.y+30,10*intensity,{speed:110,angle:-Math.PI/2,spread:3,life:420,size:3,color:'#ffe36b',colors:['#ffe36b','#ffffff'],g:300,rand});
 }
 
-export const addText=(now,x,y,text,opts={})=>addEffect({kind:'text',t0:now,dur:opts.dur||900,x,y,text,rise:opts.rise??34,color:opts.color,big:opts.big});
 export const addShock=(now,x,y,r,color)=>addEffect({kind:'shock',t0:now,dur:480,x,y,r,color});
 export const addMotes=(now,x,y,mode,seed)=>addEffect({kind:'motes',t0:now,dur:mode==='in'?300:420,x,y,mode,seed});
 export const addTravel=(now,o)=>addEffect({kind:'travel',t0:now,...o});
-export {img};

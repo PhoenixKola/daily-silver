@@ -1,23 +1,24 @@
 // Image loading with graceful degradation: a missing asset simply returns null and the
-// renderer falls back to simple code-drawn shapes, so the game stays playable.
-const ROOT=new URL('../../assets/art/',import.meta.url);
+// renderer falls back to simpler shapes, so the game stays playable.
+const ROOT=new URL('./assets/art/',globalThis.document?.baseURI||'http://localhost/');
 export const MANIFEST={
- sky:'summit/sky.png','sky-last-light':'summit/sky-last-light.png',ridges:'summit/ridges.png',ground:'summit/ground.png',foreground:'summit/foreground.png',
- aurora:'summit/aurora.png',fog:'summit/fog.png',dawn:'summit/dawn.png',aftermath:'summit/aftermath.png',challenger:'summit/challenger.png','rival-front':'summit/rival-front.png',
- fire:'fx/fire.png',water:'fx/water.png',electric:'fx/electric.png',psychic:'fx/psychic.png',drain:'fx/drain.png',snow:'fx/snow.png',impact:'fx/impact.png','ice-barrier':'fx/ice-barrier.png',vines:'fx/vines.png',status:'fx/status.png',light:'fx/light.png'
+ terrain:'summit/terrain-night.webp',moon:'summit/moon.webp',rival:'summit/rival.webp',foreground:'summit/foreground.webp',
+ 'terrain-dawn':'summit/terrain-dawn.webp',challenger:'summit/challenger.webp',
+ fire:'fx/fire.webp',water:'fx/water.webp',electric:'fx/electric.webp',psychic:'fx/psychic.webp',drain:'fx/drain.webp',snow:'fx/snow.webp',impact:'fx/impact.webp','ice-barrier':'fx/ice-barrier.webp',vines:'fx/vines.webp',status:'fx/status.webp',light:'fx/light.webp'
 };
-export const CRITICAL=['sky','ridges','ground','foreground','aurora','fog','impact','snow','light'];
+export const CRITICAL=['terrain','moon','rival'];
+export const DEFERRED=Object.keys(MANIFEST).filter(k=>!CRITICAL.includes(k));
 const cache=new Map();
 function ensure(name){
  if(cache.has(name)||!MANIFEST[name]||typeof Image==='undefined')return cache.get(name);
- const entry={img:new Image(),ok:false,failed:false};
+ const entry={img:new Image(),ok:false,failed:false};entry.img.decoding='async';
  entry.promise=new Promise(resolve=>{entry.img.onload=()=>{entry.ok=true;resolve(true)};entry.img.onerror=()=>{entry.failed=true;resolve(false)}});
  entry.img.src=new URL(MANIFEST[name],ROOT).href;
  cache.set(name,entry);return entry;
 }
 export const img=name=>{const e=ensure(name);return e?.ok?e.img:null};
-export function preload(names=CRITICAL,timeoutMs=6000){
- const waits=names.map(n=>ensure(n)?.promise).filter(Boolean);
+export function preload(names=CRITICAL,timeoutMs=12000,onProgress){
+ let done=0;const waits=names.map(n=>ensure(n)?.promise?.then(()=>onProgress?.(++done/names.length))).filter(Boolean);
  return Promise.race([Promise.all(waits),new Promise(r=>setTimeout(r,timeoutMs))]);
 }
 export const CELL=240;

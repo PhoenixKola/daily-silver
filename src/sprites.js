@@ -23,7 +23,7 @@ export function remoteSprite(mon,back=false) {return CRYSTAL_BASE+(back?'back/':
  * fur and highlights inside the actual Pokémon artwork.
  * This is also safe for PNGs which already contain transparency.
  */
-export function clearWhiteBackdrop(pixels, width, height, cutoff=244) {
+export function clearWhiteBackdrop(pixels, width, height, cutoff=244, sealedBottom=false) {
   const seen=new Uint8Array(width*height);
   const pending=[];
   const whiteOrTransparent=(index)=>{
@@ -32,7 +32,8 @@ export function clearWhiteBackdrop(pixels, width, height, cutoff=244) {
   };
   const enqueue=index=>{ if(!seen[index] && whiteOrTransparent(index)){seen[index]=1;pending.push(index);} };
   if(width<=0||height<=0)return pixels;
-  for(let x=0;x<width;x++){enqueue(x);enqueue((height-1)*width+x);}
+  // Back sprites are cropped at the chest: white on their bottom edge is body, not backdrop.
+  for(let x=0;x<width;x++){enqueue(x);if(!sealedBottom)enqueue((height-1)*width+x);}
   for(let y=0;y<height;y++){enqueue(y*width);enqueue(y*width+width-1);}
   while(pending.length){
     const index=pending.pop();
@@ -46,7 +47,7 @@ export function clearWhiteBackdrop(pixels, width, height, cutoff=244) {
   }
   return pixels;
 }
-function cleanSprite(image){
+function cleanSprite(image,sealedBottom=false){
   const canvas=document.createElement('canvas');
   canvas.width=image.naturalWidth;
   canvas.height=image.naturalHeight;
@@ -54,7 +55,7 @@ function cleanSprite(image){
   if(!ctx)throw new Error('2D canvas unavailable');
   ctx.drawImage(image,0,0);
   const im=ctx.getImageData(0,0,canvas.width,canvas.height);
-  clearWhiteBackdrop(im.data,im.width,im.height);
+  clearWhiteBackdrop(im.data,im.width,im.height,244,sealedBottom);
   ctx.putImageData(im,0,0);
   return canvas;
 }
@@ -66,16 +67,17 @@ export function getSpriteImage(mon,back=false){
   const key=`${dexNumber(mon)}:${back?'back':'front'}`;
   if(loaded.has(key)) return loaded.get(key);
   const image=new Image(); const state={image,renderSource:null,loaded:false,failed:false,source:'local'};
+  state.promise=new Promise(resolve=>{state.settle=resolve});
   image.decoding='async';
   image.crossOrigin='anonymous';
   image.onload=()=>{
-    try{state.renderSource=cleanSprite(image)}
+    try{state.renderSource=cleanSprite(image,back&&dexNumber(mon)!==201)} // Unown is drawn whole, legs included
     catch(error){console.warn('Could not process Pokémon sprite background:',error);state.renderSource=image}
-    state.loaded=true;state.failed=false;
+    state.loaded=true;state.failed=false;state.settle(true);
   };
   image.onerror=()=>{
     if(state.source==='local') {state.source='remote'; image.src=remoteSprite(mon,back)}
-    else {state.failed=true;state.loaded=false;}
+    else {state.failed=true;state.loaded=false;state.settle(false);}
   };
   image.src=localSprite(mon,back);
   loaded.set(key,state);return state;
