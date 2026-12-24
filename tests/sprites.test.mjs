@@ -51,3 +51,14 @@ test('Already transparent pixels remain transparent', async()=>{
  assert.equal(p[3],0);
  assert.equal(p[7],255);
 });
+
+test('Back sprites keep white body pixels that touch the cropped bottom edge',async()=>{
+ const {clearWhiteBackdrop}=await import('../src/sprites.js');
+ // A dark arch around a white body that runs off the bottom of the image (Jynx, Moltres, Jolteon...).
+ const art=['.....','.###.','.#w#.','.#w#.'],n=5,h=art.length;
+ const pixels=()=>new Uint8ClampedArray(art.join('').split('').flatMap(c=>c==='#'?[10,10,10,255]:[255,255,255,255]));
+ const alpha=(p,x,y)=>p[(y*n+x)*4+3];
+ const open=pixels(),sealed=pixels();clearWhiteBackdrop(open,n,h);clearWhiteBackdrop(sealed,n,h,244,true);
+ assert.equal(alpha(open,2,3),0);assert.equal(alpha(sealed,2,3),255);assert.equal(alpha(sealed,2,2),255);
+ assert.equal(alpha(sealed,0,3),0,'backdrop beside the body is still removed');
+});

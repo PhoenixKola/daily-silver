@@ -15,13 +15,13 @@ async function startPractice(page){await page.click('#practice-button');await pa
 async function fight(page,until){for(let i=0;i<500&&!(await page.locator(until).isVisible());i++){await settle(page);await forced(page);const mv=page.locator('.move-main:not([disabled])');if(await mv.count())await mv.nth(i%4).click().catch(()=>{});await page.waitForTimeout(120)}}
 try{
  if(mode==='visual'){
-  for(const [w,h,tag] of [[1440,900,'desktop'],[768,1024,'tablet'],[390,844,'phone'],[320,640,'narrow'],[844,390,'landscape']]){
+  await Promise.all([[1440,900,'desktop'],[768,1024,'tablet'],[390,844,'phone'],[320,640,'narrow'],[844,390,'landscape']].map(async([w,h,tag])=>{
    const ctx=await browser.newContext({viewport:{width:w,height:h}});const page=await ctx.newPage();watch(page);
-   await page.goto(base);await page.waitForTimeout(1200);await page.screenshot({path:`${out}/${tag}-home.png`});
+   await page.goto(base);await page.waitForSelector('html[data-ready]');await page.waitForTimeout(700);await page.screenshot({path:`${out}/${tag}-home.png`});
    await startPractice(page);await page.screenshot({path:`${out}/${tag}-battle.png`});
    await page.keyboard.press('p');await page.waitForTimeout(400);await page.screenshot({path:`${out}/${tag}-party.png`});
    await ctx.close();
-  }
+  }));
  }else if(mode==='playthrough'){
   const ctx=await browser.newContext({viewport:{width:1280,height:800}});const page=await ctx.newPage();watch(page);
   await page.goto(base);await page.evaluate(()=>localStorage.setItem('daily-silver-v1:fx-rate','3'));await page.reload();await page.waitForTimeout(800);
@@ -41,7 +41,7 @@ try{
   await page.waitForFunction(async()=>(await caches.keys()).some(k=>k.startsWith('daily-silver-')),null,{timeout:60000});
   await page.waitForTimeout(4000);
   await ctx.setOffline(true);await page.reload({waitUntil:'load'});await page.waitForSelector('#team-list .team-mon');
-  const art=await page.evaluate(async()=>{const r=await fetch('./assets/art/summit/sky.png');return r.ok});
+  const art=await page.evaluate(async()=>{const r=await fetch('./assets/art/summit/terrain-night.webp');return r.ok});
   console.log('offline reload ok, art cached:',art);await startPractice(page);console.log('offline battle started:',await page.locator('#moves .move').count()===4);
   await page.screenshot({path:`${out}/offline-battle.png`});
  }
