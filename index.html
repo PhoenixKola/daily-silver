@@ -121,7 +121,7 @@
     </div>
     <ul class="ko-list" id="rp-kos" aria-label="Knockouts"></ul>
     <div class="replay-row replay-more">
-     <button class="chip-btn" id="rp-decisive" type="button">Decisive exchange</button>
+     <button class="chip-btn" id="rp-decisive" type="button">Key moment</button>
      <button class="chip-btn" id="rp-download" type="button"><svg><use href="#i-down"/></svg>Save file</button>
      <button class="chip-btn" id="rp-exit" type="button">Exit replay</button>
     </div>
@@ -132,7 +132,7 @@
 </div>
 <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
  <div class="sheet-head"><h2 id="sheet-title">Sheet</h2><button id="sheet-close" class="icon-btn" type="button" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
- <div class="sheet-body" id="sheet-body"></div>
+ <div class="sheet-body" id="sheet-body" tabindex="0" role="region" aria-labelledby="sheet-title"></div>
 </dialog>
 <dialog id="ask" class="ask" aria-labelledby="ask-title"><h2 id="ask-title"></h2><p id="ask-text"></p><div class="ask-actions"><button class="btn btn-glass" id="ask-no" type="button">Cancel</button><button class="btn btn-primary" id="ask-yes" type="button">Continue</button></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

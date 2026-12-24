@@ -32,8 +32,9 @@ try{
   await seed.goto(base);await startPractice(seed);
   const save=await seed.evaluate(()=>{const r=JSON.parse(localStorage.getItem('daily-silver-v1:practice'));r.foe.forEach((m,i)=>{m.hp=i<5?0:1});r.eActive=5;r.lab=null;return JSON.stringify(r)});await first.close();
   const ctx=await browser.newContext({viewport:{width:1280,height:800}});await ctx.addInitScript(s=>{if(!localStorage.getItem('daily-silver-v1:practice'))localStorage.setItem('daily-silver-v1:practice',s)},save);
-  const page=await ctx.newPage();watch(page);await page.goto(base);await page.waitForTimeout(800);await page.click('#practice-button');await page.click('[data-act="lab-resume"]');await page.waitForTimeout(800);
-  for(let i=0;i<8&&!(await page.locator('#skip-fab').isVisible())&&!(await page.locator('#panel-results').isVisible());i++){await page.locator('.move-main:not([disabled])').nth(i%4).click().catch(()=>{});await page.waitForTimeout(400);await forced(page)}
+  const page=await ctx.newPage();watch(page);await page.goto(base+'?qa');await page.waitForTimeout(800);await page.click('#practice-button');await page.click('[data-act="lab-resume"]');await page.waitForTimeout(800);
+  const phase=()=>page.evaluate(()=>window.__qa.state().run.phase);
+  for(let i=0;i<60&&!/won|lost/.test(await phase());i++){await settle(page);await forced(page);await page.locator('.move-main:not([disabled])').nth(i%4).click({timeout:1500}).catch(()=>{});await page.waitForTimeout(120)}
   await page.waitForTimeout(2500);await page.screenshot({path:`${out}/victory-ending.png`});await page.waitForSelector('#panel-results',{state:'visible',timeout:15000});await page.waitForTimeout(500);await page.screenshot({path:`${out}/victory.png`});console.log('result:',await page.locator('#result-body h2').textContent());
  }else if(mode==='offline'){
   const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});const page=await ctx.newPage();watch(page);

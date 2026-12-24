@@ -175,7 +175,7 @@ kbd{font:650 12px var(--font);color:var(--soft);background:#060c22a8;border-radi
 /* ---- replay ---- */
 .replay{display:grid;gap:10px;padding:14px 16px;border-radius:calc(var(--r) + 6px);background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge),inset 0 1px var(--edge-hi),0 20px 60px #0308189c}
 .replay-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.replay-more{justify-content:flex-end}
-.icon-big{width:56px;height:56px;border-radius:50%;background:linear-gradient(#fff1c9,var(--gold) 40%,var(--gold-deep));color:var(--gold-ink)}.icon-big:hover{background:var(--gold)}.icon-big svg{fill:currentColor;stroke-width:3}
+.icon-btn.icon-big{flex:none;width:56px;height:56px;border-radius:50%;background:linear-gradient(#fff1c9,var(--gold) 40%,var(--gold-deep));color:var(--gold-ink)}.icon-big:hover{background:var(--gold)}.icon-big svg{fill:currentColor;stroke-width:3}
 .timeline{position:relative;flex:1 1 220px;height:44px}.timeline input{width:100%;height:44px;margin:0;position:relative;z-index:1}
 .timeline-marks{position:absolute;left:10px;right:10px;top:4px}.timeline-marks i{position:absolute;width:4px;height:10px;border-radius:2px;background:var(--good);translate:-2px 0}.timeline-marks i.ally{background:var(--bad)}
 .rp-status{font-variant-numeric:tabular-nums;font-weight:650;min-width:84px;text-align:right}
@@ -213,7 +213,7 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border:0;border-rad
 @keyframes fade{from{opacity:0}}@keyframes sheet-in{from{opacity:0;transform:translateY(34px) scale(.97)}}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 14px 6px 24px;flex:none}
 .sheet-head h2,.ask h2{font-size:30px;font-stretch:78%;font-weight:800;line-height:1.05}
-.sheet-body{padding:6px 24px 24px;overflow:auto;overscroll-behavior:contain;min-height:0}
+.sheet-body{padding:6px 24px 24px;overflow:auto;overscroll-behavior:contain;min-height:0}.sheet-body:focus-visible{outline-offset:-3px}
 .sheet h3{margin:22px 0 8px;font-size:18px;font-weight:750;color:var(--gold)}
 .sheet p{margin:8px 0;color:var(--soft);max-width:68ch}.sheet p b,.sheet li b{color:var(--ink)}
 .sheet ul.plain{margin:8px 0;padding-left:20px;color:var(--soft)}
@@ -306,7 +306,9 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border:0;border-rad
  .actions .btn{flex:1 1 40%}
  .sheet-body{padding:4px 14px 16px}.sheet-head{padding:10px 8px 4px 16px}.sheet-head h2{font-size:26px}
  .archive{grid-template-columns:minmax(0,1fr)}.stat-row b{font-size:32px}
- .sheet .row{flex-wrap:wrap}.seg span{padding:0 11px}.rp-status{min-width:0}
+ .sheet .row{flex-wrap:wrap}.seg span{padding:0 11px}.rp-status{min-width:0;margin-left:auto}
+ .replay{padding:10px 12px;gap:6px}.replay .timeline{order:1;flex-basis:100%}.replay-more .chip-btn{flex:1 1 auto;justify-content:center;padding:0 8px;font-size:14px}.ko-list{display:none}
+ .intro-card{top:19%;padding:12px 48px 14px 16px}
  .skip-fab{top:8px}
 }
 @media (max-width:820px){
@@ -316,7 +318,7 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border:0;border-rad
  .mon-hp{grid-template-columns:1fr;gap:3px;padding-right:4px}.quick-send{align-self:stretch;margin:0 7px 7px}.in-battle{align-self:center;margin:0 0 7px;min-height:var(--tap);display:grid;place-items:center}
  .detail-top .species-sprite{width:76px;height:76px}.detail-top h3{font-size:28px}
 }
-@media (max-width:349px){.mon-id b{font-size:13.5px}.icon-btn{width:36px}.move-meta .cat{display:none}.plate{width:58vw}.home h1{font-size:42px}.home-note{display:none}.team-mon{grid-template-columns:minmax(0,1fr)}.team-mon .type{display:none}.team-mon b{font-size:13.5px}.move-pp small{display:none}}
+@media (max-width:349px){.replay-row{flex-wrap:nowrap;gap:5px}.replay-row:first-child{flex-wrap:wrap}.icon-btn.icon-big{width:44px;height:44px}.rp-status{font-size:14px}.select-wrap select{padding:0 26px 0 10px;background-position:right 9px center}.replay-more .chip-btn{font-size:13px;padding:0 4px}.replay-more svg{display:none}.mon-id b{font-size:13.5px}.icon-btn{width:36px}.move-meta .cat{display:none}.plate{width:58vw}.home h1{font-size:42px}.home-note{display:none}.team-mon{grid-template-columns:minmax(0,1fr)}.team-mon .type{display:none}.team-mon b{font-size:13.5px}.move-pp small{display:none}}
 @media (max-height:700px) and (max-width:640px){.move-main{min-height:74px;padding:7px 10px}.move-art{display:none}.home-note{display:none}.team-mon{min-height:44px}.plate-side{display:none}
  .command:has(.command-tools:not([hidden])){grid-template:"tools party" auto "moves moves" auto/minmax(0,1fr) auto}.command:has(.command-tools:not([hidden])) .command-state{display:none}
  .command-tools .chip-btn{padding:0 7px;font-size:14px}.command-tools svg,.command-tools:not([hidden])~.party-btn .party-pips,.command-tools:not([hidden])~.party-btn svg{display:none}}
@@ -326,9 +328,10 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border:0;border-rad
  .bar{padding-top:2px}.home{grid-template-columns:minmax(0,1fr);}
  .home-copy{align-self:center;max-width:44vw;gap:6px;padding:0}.home h1{font-size:clamp(32px,12vh,56px)}.home-note{display:none}.home-day{font-size:14px}.btn-hero,.cta .btn-glass{min-height:46px;font-size:16px;padding:0 16px}
  .team-list{grid-template-columns:repeat(6,minmax(0,1fr))}.team-mon{min-height:44px;padding:4px 8px}.team-mon small{display:none}.team-mon .type{grid-row:auto;width:24px;height:24px;padding:4px}
- .dock#panel-battle{left:auto;right:max(10px,env(safe-area-inset-right));translate:none;width:min(47%,460px);top:0;align-content:end}
+ .dock#panel-battle,.dock#panel-replay{left:auto;right:max(10px,env(safe-area-inset-right));translate:none;width:min(47%,460px);top:0;align-content:end}
  .command{grid-template:"state party" auto "tools tools" auto "moves moves" auto/minmax(0,1fr) auto;padding:7px;gap:6px}
  .party-btn{display:flex;align-items:center;min-height:var(--tap);padding:0 12px;font-size:15px;border-radius:var(--r-sm)}.party-btn svg{width:18px;height:18px}.party-pips{grid-template-columns:repeat(6,6px)}.party-pips i{width:6px;height:6px}
+ .command:has(.command-tools:not([hidden])){grid-template:"tools party" auto "moves moves" auto/minmax(0,1fr) auto}.command:has(.command-tools:not([hidden])) .command-state,.command-tools:not([hidden])~.party-btn .party-pips{display:none}.command-tools .chip-btn{padding:0 9px;font-size:14px}
  .moves{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.move-main{min-height:80px;padding:7px 10px}.move-name{font-size:16px}.move-meta{font-size:12.5px}.move-tag{font-size:12px}.move-art{display:none}
  .outcome{left:auto;bottom:auto;translate:none;right:calc(100% + 10px);top:4px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:min(24vw,210px);font-size:14px;padding:5px 12px;border-radius:12px}.bar-title span{display:none}
  .plate{width:min(24vw,210px);padding:7px 10px}.plate-name{font-size:15px}.plate-side{display:none}.plate-lv{display:none}.hp{margin-top:4px}.hp-num{font-size:13px}
@@ -336,9 +339,12 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border:0;border-rad
  .skip-fab{right:auto;left:12px;top:auto;bottom:10px}
  .results{width:52vw;top:0;left:12px;right:auto}.result{gap:9px}.result h2{font-size:44px}.lede,.moment{display:none}
  .intro-card{top:22%;padding:8px 60px 8px 16px}.intro-card strong{font-size:44px}.versus{padding-bottom:4vh}
- .ko-list{display:none}
+ .ko-list{display:none}.replay{padding:10px 12px;gap:6px}.replay .timeline{order:1;flex-basis:100%}.rp-status{margin-left:auto}.replay-more .chip-btn{flex:1 1 auto;justify-content:center;padding:0 8px;font-size:14px}
 }
 
 /* ---- motion ---- */
 :root[data-motion="reduced"] *,:root[data-motion="reduced"] *::before,:root[data-motion="reduced"] *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
 :root[data-motion="reduced"] .pop{animation:none!important}
+@media (max-height:540px) and (orientation:landscape) and (max-width:760px){.command-tools svg,.command-tools:not([hidden])~.party-btn svg,.move-meta .cat,.move-pp small{display:none}.command-tools .chip-btn{padding:0 7px}.move-main{min-height:74px}}
+/* a border, unlike padding, hides the first clamped-off line */
+@media (max-width:640px),(max-height:540px) and (orientation:landscape){.outcome{padding-bottom:0;border-bottom:5px solid transparent}}

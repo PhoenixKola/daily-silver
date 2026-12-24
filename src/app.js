@@ -75,7 +75,7 @@ function layout(snap=false){
  }else{
   const dock=$(view==='replay'?'panel-replay':'panel-battle'),top=dock.offsetTop;
   if(dock.hidden);
-  else if(mqSide.matches&&view==='game'){safe.w=dock.offsetLeft;safe.side=true}
+  else if(mqSide.matches){safe.w=dock.offsetLeft;safe.side=true}
   else{safe.h=Math.max(120,top-44);$('main').style.setProperty('--dock-h',$('main').offsetHeight-top+'px')}
  }
  stage.layout({w:W,h:H},safe,{snap});
@@ -379,7 +379,7 @@ function showResults(){
   <h2>${won?'The summit is yours':'The mountain endures'}</h2>
   <p class="lede">${esc(moment)} ${won?"Dawn breaks and Red's last light goes out.":'The wind returns. Another team climbs tomorrow.'}</p>
   <div class="stats"><div><b>${Math.max(0,run.turn-1)}</b><small>Turns</small></div><div><b>${alive(run.player)}/6</b><small>Survivors</small></div><div><b data-count="${battleScore(run)}">${battleScore(run).toLocaleString('en-US')}</b><small>Score</small></div></div>
-  <ul class="party-row">${run.player.map(p=>`<li class="${p.hp<=0?'out':''}">${spriteHTML(p)}<span>${esc(p.name)}</span></li>`).join('')}</ul>
+  <ul class="party-row">${run.player.map(p=>`<li class="${p.hp<=0?'out':''}">${spriteHTML(p).replace(/alt="[^"]*"/,'alt=""')}<span>${esc(p.name)}</span></li>`).join('')}</ul>
   <div class="actions">${won?`<button class="btn btn-primary" data-r="share" type="button">Share result</button><button class="btn btn-glass" data-r="practice" type="button">${icon('flask')}Practice lab</button>`:`<button class="btn btn-primary" data-r="retry" type="button">Rematch in the lab</button><button class="btn btn-glass" data-r="share" type="button">Share result</button>`}
    ${hasRec?`<button class="btn btn-glass" data-r="replay" type="button">${icon('play')}Watch battle</button>`:''}<button class="btn btn-glass" data-r="home" type="button">Back to summit</button></div>
   <p class="note">${daily?`Your official result is locked in. A new team arrives in ${untilReset()}.`:'Practice never affects your daily record.'}</p>`;
